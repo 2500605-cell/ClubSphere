@@ -4,15 +4,15 @@ import { useDispatch, useSelector } from "react-redux";
 
 import {
   fetchClubs,
-  addClub,
-  updateClub,
-  deleteClub,
+  createClub,
+  editClub,
+  removeClub,
 } from "../features/clubs/clubsSlice";
 
 import {
   fetchEvents,
-  addEvent,
-  deleteEvent,
+  createEventAsync,
+  removeEventAsync,
 } from "../features/events/eventsSlice";
 
 function Dashboard() {
@@ -80,22 +80,25 @@ useEffect(() => {
     setEditingClub(null);
   };
 
-  const handleClubSubmit = (e) => {
-    e.preventDefault();
+ 
 
-    if (!clubForm.name.trim() || !clubForm.description.trim()) {
-      setMessage("Please complete all society details.");
-      return;
-    }
+  const handleClubSubmit = async (e) => {
+  e.preventDefault();
 
+  if (!clubForm.name.trim() || !clubForm.description.trim()) {
+    setMessage("Please complete all society details.");
+    return;
+  }
+
+  try {
     if (editingClub) {
-      dispatch(
-        updateClub({
+      await dispatch(
+        editClub({
           ...clubForm,
           id: editingClub.id,
           members: Number(clubForm.members),
         })
-      );
+      ).unwrap();
 
       setMessage("Society updated successfully!");
     } else {
@@ -105,55 +108,50 @@ useEffect(() => {
         members: Number(clubForm.members),
       };
 
-      dispatch(addClub(newClub));
+      await dispatch(createClub(newClub)).unwrap();
+
       setMessage("New society added successfully!");
     }
 
     resetClubForm();
-  };
+  } catch (error) {
+    setMessage(error || "Could not save society. Please try again.");
+  }
+};
 
-  const handleEditClub = (club) => {
-    setEditingClub(club);
-
-    setClubForm({
-      name: club.name,
-      category: club.category,
-      description: club.description,
-      icon: club.icon || "🌟",
-      members: club.members || 0,
-    });
-
-    setActiveTab("societies");
-    setMessage("");
-  };
-
-  const handleDeleteClub = (id) => {
-    dispatch(deleteClub(id));
+  const handleDeleteClub = async (id) => {
+  try {
+    await dispatch(removeClub(id)).unwrap();
     setMessage("Society deleted successfully!");
+  } catch (error) {
+    setMessage(error || "Could not delete society.");
+  }
+};
+
+ 
+const handleEventSubmit = async (e) => {
+  e.preventDefault();
+
+  if (
+    !eventForm.title.trim() ||
+    !eventForm.date ||
+    !eventForm.location.trim() ||
+    !eventForm.description.trim() ||
+    !eventForm.clubId
+  ) {
+    setMessage("Please complete all event details.");
+    return;
+  }
+
+  const newEvent = {
+    ...eventForm,
+    id: Date.now(),
+    clubId: Number(eventForm.clubId),
+    seats: Number(eventForm.seats),
   };
 
-  const handleEventSubmit = (e) => {
-    e.preventDefault();
-
-    if (
-      !eventForm.title.trim() ||
-      !eventForm.date ||
-      !eventForm.location.trim() ||
-      !eventForm.description.trim() ||
-      !eventForm.clubId
-    ) {
-      setMessage("Please complete all event details.");
-      return;
-    }
-
-    const newEvent = {
-      ...eventForm,
-      id: Date.now(),
-      clubId: Number(eventForm.clubId),
-      seats: Number(eventForm.seats),
-    };
-
-    dispatch(addEvent(newEvent));
+  try {
+    await dispatch(createEventAsync(newEvent)).unwrap();
 
     setEventForm({
       title: "",
@@ -168,12 +166,20 @@ useEffect(() => {
     });
 
     setMessage("New event created successfully!");
-  };
+  } catch (error) {
+    setMessage(error || "Could not create event.");
+  }
+};
 
-  const handleDeleteEvent = (id) => {
-    dispatch(deleteEvent(id));
+
+ const handleDeleteEvent = async (id) => {
+  try {
+    await dispatch(removeEventAsync(id)).unwrap();
     setMessage("Event deleted successfully!");
-  };
+  } catch (error) {
+    setMessage(error || "Could not delete event.");
+  }
+};
 
   return (
     <section className="admin-dashboard">

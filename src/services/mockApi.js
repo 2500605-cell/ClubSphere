@@ -11,7 +11,7 @@ const simulateFailure = () => {
 };
 
 // Sample clubs
-const clubs = [
+let clubs = [
   { id: 1, name: "Tech Society", category: "Technology", description: "Explore coding, AI and innovation.", icon: "💻", members: 120 },
   { id: 2, name: "Creative Minds", category: "Arts", description: "Express creativity through art and photography.", icon: "🎨", members: 85 },
   { id: 3, name: "Sports Club", category: "Sports", description: "Stay active and compete in sports.", icon: "🏆", members: 150 },
@@ -29,7 +29,7 @@ const students = [
 ];
 
 // Sample events
-const events = [
+let events = [
   {
     id: 1,
     clubId: 1,
@@ -100,7 +100,24 @@ const registrations = [
   { id: 4, studentId: 4, eventId: 4 },
   { id: 5, studentId: 5, eventId: 5 },
 ];
+// Load saved data from browser storage
+const loadSavedData = (key, defaultData) => {
+  try {
+    const savedData = localStorage.getItem(key);
+    return savedData ? JSON.parse(savedData) : defaultData;
+  } catch {
+    return defaultData;
+  }
+};
 
+// Save data in browser storage
+const saveData = (key, data) => {
+  localStorage.setItem(key, JSON.stringify(data));
+};
+
+// Restore saved events and clubs
+clubs = loadSavedData("clubsphere_clubs", clubs);
+events = loadSavedData("clubsphere_events", events);
 // Export simulated API
 export const mockApi = {
   getClubs: async () => {
@@ -126,4 +143,64 @@ export const mockApi = {
     simulateFailure();
     return registrations;
   },
+
+  // CREATE a new club
+ createClub: async (club) => {
+  await delay(700);
+  simulateFailure();
+  clubs = [...clubs, club];
+  return club;
+},
+
+  // UPDATE an existing club
+updateClub: async (updatedClub) => {
+  await delay(700);
+  simulateFailure();
+
+  const exists = clubs.some((club) => club.id === updatedClub.id);
+
+  if (!exists) throw new Error("Society not found.");
+
+  clubs = clubs.map((club) =>
+    club.id === updatedClub.id ? updatedClub : club
+  );
+
+  return updatedClub;
+},
+
+  // DELETE a club
+  deleteClub: async (id) => {
+    await delay(700);
+    simulateFailure();
+
+    const exists = clubs.some((club) => club.id === id);
+
+    if (!exists) {
+      throw new Error("Society not found.");
+    }
+
+    clubs = clubs.filter((club) => club.id !== id);
+    return id;
+  },
+
+createEvent: async (event) => {
+  await delay(700);
+  simulateFailure();
+  events = [...events, event];
+  saveData("clubsphere_events", events);
+  return event;
+},
+  // DELETE an event
+ deleteEvent: async (id) => {
+  await delay(700);
+  simulateFailure();
+
+  const exists = events.some((event) => event.id === id);
+  if (!exists) throw new Error("Event not found.");
+
+  events = events.filter((event) => event.id !== id);
+  saveData("clubsphere_events", events);
+  return id;
+},
+
 };
