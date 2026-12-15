@@ -22,6 +22,39 @@ const simulateFailure = () => {
   }
 };
 
+// Load saved data
+const loadSavedData = (key, defaultData) => {
+  try {
+    const savedData = localStorage.getItem(key);
+    return savedData ? JSON.parse(savedData) : defaultData;
+  } catch {
+    return defaultData;
+  }
+};
+
+// Save data
+const saveData = (key, data) => {
+  localStorage.setItem(key, JSON.stringify(data));
+};
+
+// Record an activity
+const recordActivity = (action, details, type) => {
+  const activities = loadSavedData("clubsphere_activities", []);
+
+  const newActivity = {
+    id: Date.now() + Math.random(),
+    action,
+    details,
+    type,
+    date: new Date().toISOString(),
+  };
+
+  activities.unshift(newActivity);
+
+  // Keep the latest 100 activities
+  saveData("clubsphere_activities", activities.slice(0, 100));
+};
+
 // Sample clubs
 let clubs = [
   { id: 1, name: "Tech Society", category: "Technology", description: "Explore coding, AI and innovation.", icon: "💻", members: 120 },
@@ -105,28 +138,14 @@ let events = [
 ];
 
 // Sample registrations
-// Registrations
 let registrations = [];
-// Load saved data from browser storage
-const loadSavedData = (key, defaultData) => {
-  try {
-    const savedData = localStorage.getItem(key);
-    return savedData ? JSON.parse(savedData) : defaultData;
-  } catch {
-    return defaultData;
-  }
-};
 
-// Save data in browser storage
-const saveData = (key, data) => {
-  localStorage.setItem(key, JSON.stringify(data));
-};
-
-// Restore saved events, clubs, and registrations
+// Restore saved data
 clubs = loadSavedData("clubsphere_clubs", clubs);
 events = loadSavedData("clubsphere_events", events);
-registrations = loadSavedData("clubsphere_registrations", []);
-// Export simulated API
+registrations = loadSavedData("clubsphere_registrations", registrations);
+
+// Simulated API
 export const mockApi = {
   getClubs: async () => {
     await delay(700);
@@ -151,125 +170,209 @@ export const mockApi = {
     simulateFailure();
     return registrations;
   },
-// REGISTER a student for an event
-createRegistration: async (registration) => {
-  await delay(700);
-  simulateFailure();
 
-  const alreadyRegistered = registrations.some(
-    (item) =>
-      item.eventId === registration.eventId &&
-      item.studentEmail === registration.studentEmail
-  );
+  // Get activity log
+  getActivities: async () => {
+    await delay(300);
+    return loadSavedData("clubsphere_activities", []);
+  },
 
-  if (alreadyRegistered) {
-    throw new Error("You are already registered for this event.");
-  }
-
-  registrations = [...registrations, registration];
-
-  saveData("clubsphere_registrations", registrations);
-
-  return registration;
-},
-
-// CANCEL a student registration
-deleteRegistration: async (id) => {
-  await delay(700);
-  simulateFailure();
-
-  const exists = registrations.some(
-    (registration) => registration.id === id
-  );
-
-  if (!exists) {
-    throw new Error("Registration not found.");
-  }
-
-  registrations = registrations.filter(
-    (registration) => registration.id !== id
-  );
-
-  saveData("clubsphere_registrations", registrations);
-
-  return id;
-},
-  // CREATE a new club
- createClub: async (club) => {
-  await delay(700);
-  simulateFailure();
-  clubs = [...clubs, club];
-  return club;
-},
-
-  // UPDATE an existing club
-updateClub: async (updatedClub) => {
-  await delay(700);
-  simulateFailure();
-
-  const exists = clubs.some((club) => club.id === updatedClub.id);
-
-  if (!exists) throw new Error("Society not found.");
-
-  clubs = clubs.map((club) =>
-    club.id === updatedClub.id ? updatedClub : club
-  );
-
-  return updatedClub;
-},
-
-  // DELETE a club
-  deleteClub: async (id) => {
+  // Register student
+  createRegistration: async (registration) => {
     await delay(700);
     simulateFailure();
 
-    const exists = clubs.some((club) => club.id === id);
+    const alreadyRegistered = registrations.some(
+      (item) =>
+        item.eventId === registration.eventId &&
+        item.studentEmail === registration.studentEmail
+    );
+
+    if (alreadyRegistered) {
+      throw new Error("You are already registered for this event.");
+    }
+
+    registrations = [...registrations, registration];
+    saveData("clubsphere_registrations", registrations);
+
+    const event = events.find(
+      (item) => item.id === registration.eventId
+    );
+
+    recordActivity(
+      "Event Registration",
+      `${registration.studentEmail} registered for ${event?.title || "an event"}.`,
+      "registration"
+    );
+
+    return registration;
+  },
+
+  // Cancel registration
+  deleteRegistration: async (id) => {
+    await delay(700);
+    simulateFailure();
+
+    const registration = registrations.find(
+      (item) => item.id === id
+    );
+
+    if (!registration) {
+      throw new Error("Registration not found.");
+    }
+
+    const event = events.find(
+      (item) => item.id === registration.eventId
+    );
+
+    registrations = registrations.filter(
+      (item) => item.id !== id
+    );
+
+    saveData("clubsphere_registrations", registrations);
+
+    recordActivity(
+      "Registration Cancelled",
+      `${registration.studentEmail} cancelled registration for ${event?.title || "an event"}.`,
+      "registration"
+    );
+
+    return id;
+  },
+
+  // Create club
+  createClub: async (club) => {
+    await delay(700);
+    simulateFailure();
+
+    clubs = [...clubs, club];
+    saveData("clubsphere_clubs", clubs);
+
+    recordActivity(
+      "Society Created",
+      `Created society: ${club.name}.`,
+      "club"
+    );
+
+    return club;
+  },
+
+  // Update club
+  updateClub: async (updatedClub) => {
+    await delay(700);
+    simulateFailure();
+
+    const exists = clubs.some(
+      (club) => club.id === updatedClub.id
+    );
 
     if (!exists) {
       throw new Error("Society not found.");
     }
 
-    clubs = clubs.filter((club) => club.id !== id);
+    clubs = clubs.map((club) =>
+      club.id === updatedClub.id ? updatedClub : club
+    );
+
+    saveData("clubsphere_clubs", clubs);
+
+    recordActivity(
+      "Society Updated",
+      `Updated society: ${updatedClub.name}.`,
+      "club"
+    );
+
+    return updatedClub;
+  },
+
+  // Delete club
+  deleteClub: async (id) => {
+    await delay(700);
+    simulateFailure();
+
+    const club = clubs.find((item) => item.id === id);
+
+    if (!club) {
+      throw new Error("Society not found.");
+    }
+
+    clubs = clubs.filter((item) => item.id !== id);
+    saveData("clubsphere_clubs", clubs);
+
+    recordActivity(
+      "Society Deleted",
+      `Deleted society: ${club.name}.`,
+      "club"
+    );
+
     return id;
   },
 
-createEvent: async (event) => {
-  await delay(700);
-  simulateFailure();
-  events = [...events, event];
-  saveData("clubsphere_events", events);
-  return event;
-},
-// UPDATE an existing event
-updateEvent: async (updatedEvent) => {
-  await delay(700);
-  simulateFailure();
+  // Create event
+  createEvent: async (event) => {
+    await delay(700);
+    simulateFailure();
 
-  const exists = events.some(
-    (event) => event.id === updatedEvent.id
-  );
+    events = [...events, event];
+    saveData("clubsphere_events", events);
 
-  if (!exists) throw new Error("Event not found.");
+    recordActivity(
+      "Event Created",
+      `Created event: ${event.title}.`,
+      "event"
+    );
 
-  events = events.map((event) =>
-    event.id === updatedEvent.id ? updatedEvent : event
-  );
+    return event;
+  },
 
-  saveData("clubsphere_events", events);
+  // Update event
+  updateEvent: async (updatedEvent) => {
+    await delay(700);
+    simulateFailure();
 
-  return updatedEvent;
-},
-  // DELETE an event
- deleteEvent: async (id) => {
-  await delay(700);
-  simulateFailure();
+    const exists = events.some(
+      (event) => event.id === updatedEvent.id
+    );
 
-  const exists = events.some((event) => event.id === id);
-  if (!exists) throw new Error("Event not found.");
+    if (!exists) {
+      throw new Error("Event not found.");
+    }
 
-  events = events.filter((event) => event.id !== id);
-  saveData("clubsphere_events", events);
-  return id;
-},
+    events = events.map((event) =>
+      event.id === updatedEvent.id ? updatedEvent : event
+    );
 
+    saveData("clubsphere_events", events);
+
+    recordActivity(
+      "Event Updated",
+      `Updated event: ${updatedEvent.title}.`,
+      "event"
+    );
+
+    return updatedEvent;
+  },
+
+  // Delete event
+  deleteEvent: async (id) => {
+    await delay(700);
+    simulateFailure();
+
+    const event = events.find((item) => item.id === id);
+
+    if (!event) {
+      throw new Error("Event not found.");
+    }
+
+    events = events.filter((item) => item.id !== id);
+    saveData("clubsphere_events", events);
+
+    recordActivity(
+      "Event Deleted",
+      `Deleted event: ${event.title}.`,
+      "event"
+    );
+
+    return id;
+  },
 };

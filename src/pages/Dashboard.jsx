@@ -1,14 +1,14 @@
 
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-
+import { fetchRegistrations } from "../features/registrations/registrationsSlice";
 import {
   fetchClubs,
   createClub,
   editClub,
   removeClub,
 } from "../features/clubs/clubsSlice";
-
+import ActivityLog from "../components/ActivityLog";
 import {
   fetchEvents,
   createEventAsync,
@@ -18,7 +18,9 @@ import {
 
 function Dashboard() {
   const dispatch = useDispatch();
-
+const registrationsLoaded = useSelector(
+  (state) => state.registrations.hasLoaded
+);
   const clubs = useSelector((state) => state.clubs.clubs);
   const events = useSelector((state) => state.events.events);
   const registrations = useSelector(
@@ -62,8 +64,34 @@ function Dashboard() {
     if (!eventsLoaded) {
       dispatch(fetchEvents());
     }
-  }, [dispatch, clubsLoaded, eventsLoaded]);
+    if (!registrationsLoaded) {
+  dispatch(fetchRegistrations());
+}
+  }, [dispatch, clubsLoaded, eventsLoaded, registrationsLoaded]);
+const categoryStats = events.reduce((stats, event) => {
+  const category = event.category || "Other";
+  stats[category] = (stats[category] || 0) + 1;
+  return stats;
+}, {});
 
+const popularEvents = events
+  .map((event) => ({
+    ...event,
+    registrationCount: registrations.filter(
+      (registration) => registration.eventId === event.id
+    ).length,
+  }))
+  .sort((a, b) => b.registrationCount - a.registrationCount);
+
+const totalSeats = events.reduce(
+  (total, event) => total + Number(event.seats || 0),
+  0
+);
+
+const totalMembers = clubs.reduce(
+  (total, club) => total + Number(club.members || 0),
+  0
+);
   // Reset Society Form
   const resetClubForm = () => {
     setClubForm({
@@ -276,7 +304,118 @@ function Dashboard() {
           <h2>{registrations.length}</h2>
         </div>
       </div>
+{/* Statistics and Analytics */}
+<div className="admin-management">
+  <div className="admin-panel">
+    <h2>Events by Category</h2>
+    <p>See how campus activities are distributed.</p>
 
+    {Object.entries(categoryStats).map(([category, count]) => {
+      const percentage =
+        events.length > 0
+          ? (count / events.length) * 100
+          : 0;
+
+      return (
+        <div key={category} style={{ marginBottom: "18px" }}>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              marginBottom: "6px",
+            }}
+          >
+            <strong>{category}</strong>
+            <span>{count} events</span>
+          </div>
+
+          <div
+            style={{
+              height: "10px",
+              background: "#25253a",
+              borderRadius: "10px",
+              overflow: "hidden",
+            }}
+          >
+            <div
+              style={{
+                width: `${percentage}%`,
+                height: "100%",
+                background: "#a855f7",
+                borderRadius: "10px",
+              }}
+            />
+          </div>
+        </div>
+      );
+    })}
+
+    {events.length === 0 && <p>No event data available.</p>}
+  </div>
+
+  <div className="admin-panel">
+    <h2>Most Popular Events</h2>
+    <p>Ranked by student registrations.</p>
+
+    {popularEvents.slice(0, 5).map((event, index) => (
+      <div
+        className="admin-list-item"
+        key={event.id}
+      >
+        <div className="admin-item-info">
+          <span className="admin-item-icon">
+            {event.icon || "📅"}
+          </span>
+
+          <div>
+            <h3>
+              {index + 1}. {event.title}
+            </h3>
+            <p>{event.category}</p>
+          </div>
+        </div>
+
+        <strong>
+          {event.registrationCount} registrations
+        </strong>
+      </div>
+    ))}
+
+    {events.length === 0 && <p>No events available yet.</p>}
+  </div>
+</div>
+
+<div className="admin-stats">
+  <div className="admin-stat-card">
+    <span>🪑</span>
+    <p>Total Available Seats</p>
+    <h2>{totalSeats}</h2>
+  </div>
+
+  <div className="admin-stat-card">
+    <span>📊</span>
+    <p>Average Registrations</p>
+    <h2>
+      {events.length > 0
+        ? (registrations.length / events.length).toFixed(1)
+        : "0"}
+    </h2>
+  </div>
+
+  <div className="admin-stat-card">
+    <span>🏆</span>
+    <p>Most Popular Event</p>
+    <h2 style={{ fontSize: "18px" }}>
+      {popularEvents[0]?.title || "No events"}
+    </h2>
+  </div>
+
+  <div className="admin-stat-card">
+    <span>👥</span>
+    <p>Total Club Members</p>
+    <h2>{totalMembers}</h2>
+  </div>
+</div>
       {/* Dashboard Navigation */}
       <div className="admin-tabs">
         <button
@@ -660,6 +799,10 @@ function Dashboard() {
           </div>
         </div>
       )}
+      {/* Activity Log */}
+<div style={{ marginTop: "30px" }}>
+  <ActivityLog />
+</div>
     </section>
   );
 }

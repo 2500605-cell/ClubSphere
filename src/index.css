@@ -1,12 +1,27 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap');
 
 :root {
-  font-family: 'Inter', sans-serif;
-  color: #F8FAFC;
-  background: #090B16;
+  font-family: 'DM Sans', sans-serif;
+  color: #344B43;
+  background: #F5F1E8;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
+
+  --cream: #F5F1E8;
+  --white: #FFFFFF;
+
+  --deep: #344B43;
+  --teal: #526B5D;
+  --coral: #C8795B;
+  --brown: #9B5945;
+  --sage: #A3B18A;
+  --aqua: #E5E9DD;
+
+  --text: #344B43;
+  --muted: #7C857C;
+  --border: #DEDCCF;
+  --shadow: 0 10px 30px rgba(52, 75, 67, 0.09);
 }
 
 * {
@@ -15,22 +30,88 @@
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
   min-width: 320px;
   min-height: 100vh;
-  background: #090B16;
-  color: #F8FAFC;
+  background: var(--cream);
+  color: var(--text);
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
 }
 
 a {
-  text-decoration: none;
   color: inherit;
+  text-decoration: none;
 }
 
-button, input {
+button,
+input,
+select,
+textarea {
   font: inherit;
 }
 
 button {
   cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: 'Outfit', sans-serif;
+  color: var(--deep);
+  font-weight: 700;
+}
+
+p {
+  line-height: 1.7;
+}
+
+input,
+select,
+textarea {
+  accent-color: var(--coral);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline-color: var(--teal);
+}
+
+::selection {
+  background: var(--sage);
+  color: var(--deep);
+}
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--cream);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #789581;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #304B3D;
 }
