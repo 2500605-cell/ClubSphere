@@ -12,6 +12,7 @@ import {
 import {
   fetchEvents,
   createEventAsync,
+  updateEventAsync,
   removeEventAsync,
 } from "../features/events/eventsSlice";
 
@@ -23,11 +24,15 @@ function Dashboard() {
   const registrations = useSelector(
     (state) => state.registrations.registrations
   );
-
   const admin = useSelector((state) => state.auth.currentUser);
+
+  const clubsLoaded = useSelector((state) => state.clubs.hasLoaded);
+  const eventsLoaded = useSelector((state) => state.events.hasLoaded);
 
   const [activeTab, setActiveTab] = useState("societies");
   const [editingClub, setEditingClub] = useState(null);
+  const [editingEvent, setEditingEvent] = useState(null);
+  const [message, setMessage] = useState("");
 
   const [clubForm, setClubForm] = useState({
     name: "",
@@ -49,26 +54,17 @@ function Dashboard() {
     seats: 50,
   });
 
-  const [message, setMessage] = useState("");
+  useEffect(() => {
+    if (!clubsLoaded) {
+      dispatch(fetchClubs());
+    }
 
- const clubsLoaded = useSelector(
-  (state) => state.clubs.hasLoaded
-);
+    if (!eventsLoaded) {
+      dispatch(fetchEvents());
+    }
+  }, [dispatch, clubsLoaded, eventsLoaded]);
 
-const eventsLoaded = useSelector(
-  (state) => state.events.hasLoaded
-);
-
-useEffect(() => {
-  if (!clubsLoaded) {
-    dispatch(fetchClubs());
-  }
-
-  if (!eventsLoaded) {
-    dispatch(fetchEvents());
-  }
-}, [dispatch, clubsLoaded, eventsLoaded]);
-
+  // Reset Society Form
   const resetClubForm = () => {
     setClubForm({
       name: "",
@@ -77,82 +73,12 @@ useEffect(() => {
       icon: "🌟",
       members: 0,
     });
+
     setEditingClub(null);
   };
 
- 
-
-  const handleClubSubmit = async (e) => {
-  e.preventDefault();
-
-  if (!clubForm.name.trim() || !clubForm.description.trim()) {
-    setMessage("Please complete all society details.");
-    return;
-  }
-
-  try {
-    if (editingClub) {
-      await dispatch(
-        editClub({
-          ...clubForm,
-          id: editingClub.id,
-          members: Number(clubForm.members),
-        })
-      ).unwrap();
-
-      setMessage("Society updated successfully!");
-    } else {
-      const newClub = {
-        ...clubForm,
-        id: Date.now(),
-        members: Number(clubForm.members),
-      };
-
-      await dispatch(createClub(newClub)).unwrap();
-
-      setMessage("New society added successfully!");
-    }
-
-    resetClubForm();
-  } catch (error) {
-    setMessage(error || "Could not save society. Please try again.");
-  }
-};
-
-  const handleDeleteClub = async (id) => {
-  try {
-    await dispatch(removeClub(id)).unwrap();
-    setMessage("Society deleted successfully!");
-  } catch (error) {
-    setMessage(error || "Could not delete society.");
-  }
-};
-
- 
-const handleEventSubmit = async (e) => {
-  e.preventDefault();
-
-  if (
-    !eventForm.title.trim() ||
-    !eventForm.date ||
-    !eventForm.location.trim() ||
-    !eventForm.description.trim() ||
-    !eventForm.clubId
-  ) {
-    setMessage("Please complete all event details.");
-    return;
-  }
-
-  const newEvent = {
-    ...eventForm,
-    id: Date.now(),
-    clubId: Number(eventForm.clubId),
-    seats: Number(eventForm.seats),
-  };
-
-  try {
-    await dispatch(createEventAsync(newEvent)).unwrap();
-
+  // Reset Event Form
+  const resetEventForm = () => {
     setEventForm({
       title: "",
       clubId: "",
@@ -165,21 +91,147 @@ const handleEventSubmit = async (e) => {
       seats: 50,
     });
 
-    setMessage("New event created successfully!");
-  } catch (error) {
-    setMessage(error || "Could not create event.");
-  }
-};
+    setEditingEvent(null);
+  };
 
+  // Edit Society
+  const handleEditClub = (club) => {
+    setEditingClub(club);
 
- const handleDeleteEvent = async (id) => {
-  try {
-    await dispatch(removeEventAsync(id)).unwrap();
-    setMessage("Event deleted successfully!");
-  } catch (error) {
-    setMessage(error || "Could not delete event.");
-  }
-};
+    setClubForm({
+      name: club.name || "",
+      category: club.category || "Technology",
+      description: club.description || "",
+      icon: club.icon || "🌟",
+      members: club.members || 0,
+    });
+
+    setMessage("Editing society: " + club.name);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  };
+
+  // Add or Update Society
+  const handleClubSubmit = async (e) => {
+    e.preventDefault();
+
+    if (!clubForm.name.trim() || !clubForm.description.trim()) {
+      setMessage("Please complete all society details.");
+      return;
+    }
+
+    try {
+      if (editingClub) {
+        await dispatch(
+          editClub({
+            ...clubForm,
+            id: editingClub.id,
+            members: Number(clubForm.members),
+          })
+        ).unwrap();
+
+        setMessage("Society updated successfully!");
+      } else {
+        const newClub = {
+          ...clubForm,
+          id: Date.now(),
+          members: Number(clubForm.members),
+        };
+
+        await dispatch(createClub(newClub)).unwrap();
+
+        setMessage("New society added successfully!");
+      }
+
+      resetClubForm();
+    } catch (error) {
+      setMessage(error || "Could not save society. Please try again.");
+    }
+  };
+
+  // Delete Society
+  const handleDeleteClub = async (id) => {
+    try {
+      await dispatch(removeClub(id)).unwrap();
+      setMessage("Society deleted successfully!");
+    } catch (error) {
+      setMessage(error || "Could not delete society.");
+    }
+  };
+
+  // Add or Update Event
+  const handleEventSubmit = async (e) => {
+    e.preventDefault();
+
+    if (
+      !eventForm.title.trim() ||
+      !eventForm.date ||
+      !eventForm.location.trim() ||
+      !eventForm.description.trim() ||
+      !eventForm.clubId
+    ) {
+      setMessage("Please complete all event details.");
+      return;
+    }
+
+    const eventData = {
+      ...eventForm,
+      id: editingEvent ? editingEvent.id : Date.now(),
+      clubId: Number(eventForm.clubId),
+      seats: Number(eventForm.seats),
+    };
+
+    try {
+      if (editingEvent) {
+        await dispatch(updateEventAsync(eventData)).unwrap();
+        setMessage("Event updated successfully!");
+      } else {
+        await dispatch(createEventAsync(eventData)).unwrap();
+        setMessage("New event created successfully!");
+      }
+
+      resetEventForm();
+    } catch (error) {
+      setMessage(error || "Could not save event.");
+    }
+  };
+
+  // Delete Event
+  const handleDeleteEvent = async (id) => {
+    try {
+      await dispatch(removeEventAsync(id)).unwrap();
+      setMessage("Event deleted successfully!");
+    } catch (error) {
+      setMessage(error || "Could not delete event.");
+    }
+  };
+
+  // Edit Event
+  const handleEditEvent = (event) => {
+    setEditingEvent(event);
+
+    setEventForm({
+      title: event.title || "",
+      clubId: String(event.clubId || ""),
+      category: event.category || "Technology",
+      date: event.date || "",
+      time: event.time || "",
+      location: event.location || "",
+      description: event.description || "",
+      icon: event.icon || "🎉",
+      seats: event.seats || 50,
+    });
+
+    setMessage("Editing event: " + event.title);
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  };
 
   return (
     <section className="admin-dashboard">
@@ -194,7 +246,6 @@ const handleEventSubmit = async (e) => {
       </div>
 
       {/* Dashboard Statistics */}
-
       <div className="admin-stats">
         <div className="admin-stat-card">
           <span>🏛️</span>
@@ -227,10 +278,13 @@ const handleEventSubmit = async (e) => {
       </div>
 
       {/* Dashboard Navigation */}
-
       <div className="admin-tabs">
         <button
-          className={activeTab === "societies" ? "admin-tab active" : "admin-tab"}
+          className={
+            activeTab === "societies"
+              ? "admin-tab active"
+              : "admin-tab"
+          }
           onClick={() => {
             setActiveTab("societies");
             setMessage("");
@@ -240,7 +294,11 @@ const handleEventSubmit = async (e) => {
         </button>
 
         <button
-          className={activeTab === "events" ? "admin-tab active" : "admin-tab"}
+          className={
+            activeTab === "events"
+              ? "admin-tab active"
+              : "admin-tab"
+          }
           onClick={() => {
             setActiveTab("events");
             setMessage("");
@@ -253,11 +311,13 @@ const handleEventSubmit = async (e) => {
       {message && <div className="admin-message">{message}</div>}
 
       {/* Society Management */}
-
       {activeTab === "societies" && (
         <div className="admin-management">
           <div className="admin-panel">
-            <h2>{editingClub ? "Edit Society" : "Add New Society"}</h2>
+            <h2>
+              {editingClub ? "Edit Society" : "Add New Society"}
+            </h2>
+
             <p>Enter the details of your campus society.</p>
 
             <form className="admin-form" onSubmit={handleClubSubmit}>
@@ -267,7 +327,10 @@ const handleEventSubmit = async (e) => {
                 placeholder="e.g. Robotics Society"
                 value={clubForm.name}
                 onChange={(e) =>
-                  setClubForm({ ...clubForm, name: e.target.value })
+                  setClubForm({
+                    ...clubForm,
+                    name: e.target.value,
+                  })
                 }
                 required
               />
@@ -276,7 +339,10 @@ const handleEventSubmit = async (e) => {
               <select
                 value={clubForm.category}
                 onChange={(e) =>
-                  setClubForm({ ...clubForm, category: e.target.value })
+                  setClubForm({
+                    ...clubForm,
+                    category: e.target.value,
+                  })
                 }
               >
                 <option>Technology</option>
@@ -293,7 +359,10 @@ const handleEventSubmit = async (e) => {
                 placeholder="Describe your society..."
                 value={clubForm.description}
                 onChange={(e) =>
-                  setClubForm({ ...clubForm, description: e.target.value })
+                  setClubForm({
+                    ...clubForm,
+                    description: e.target.value,
+                  })
                 }
                 required
               />
@@ -303,7 +372,10 @@ const handleEventSubmit = async (e) => {
                 type="text"
                 value={clubForm.icon}
                 onChange={(e) =>
-                  setClubForm({ ...clubForm, icon: e.target.value })
+                  setClubForm({
+                    ...clubForm,
+                    icon: e.target.value,
+                  })
                 }
                 required
               />
@@ -314,7 +386,10 @@ const handleEventSubmit = async (e) => {
                 min="0"
                 value={clubForm.members}
                 onChange={(e) =>
-                  setClubForm({ ...clubForm, members: e.target.value })
+                  setClubForm({
+                    ...clubForm,
+                    members: e.target.value,
+                  })
                 }
                 required
               />
@@ -349,7 +424,9 @@ const handleEventSubmit = async (e) => {
 
                     <div>
                       <h3>{club.name}</h3>
-                      <p>{club.category} · {club.members || 0} members</p>
+                      <p>
+                        {club.category} · {club.members || 0} members
+                      </p>
                     </div>
                   </div>
 
@@ -371,18 +448,22 @@ const handleEventSubmit = async (e) => {
                 </div>
               ))}
 
-              {clubs.length === 0 && <p>No societies available yet.</p>}
+              {clubs.length === 0 && (
+                <p>No societies available yet.</p>
+              )}
             </div>
           </div>
         </div>
       )}
 
       {/* Event Management */}
-
       {activeTab === "events" && (
         <div className="admin-management">
           <div className="admin-panel">
-            <h2>Create New Event</h2>
+            <h2>
+              {editingEvent ? "Edit Event" : "Create New Event"}
+            </h2>
+
             <p>Organize a new campus activity.</p>
 
             <form className="admin-form" onSubmit={handleEventSubmit}>
@@ -392,7 +473,10 @@ const handleEventSubmit = async (e) => {
                 placeholder="e.g. AI Workshop"
                 value={eventForm.title}
                 onChange={(e) =>
-                  setEventForm({ ...eventForm, title: e.target.value })
+                  setEventForm({
+                    ...eventForm,
+                    title: e.target.value,
+                  })
                 }
                 required
               />
@@ -409,6 +493,7 @@ const handleEventSubmit = async (e) => {
                 required
               >
                 <option value="">Select a society</option>
+
                 {clubs.map((club) => (
                   <option key={club.id} value={club.id}>
                     {club.name}
@@ -420,7 +505,10 @@ const handleEventSubmit = async (e) => {
               <select
                 value={eventForm.category}
                 onChange={(e) =>
-                  setEventForm({ ...eventForm, category: e.target.value })
+                  setEventForm({
+                    ...eventForm,
+                    category: e.target.value,
+                  })
                 }
               >
                 <option>Technology</option>
@@ -436,7 +524,10 @@ const handleEventSubmit = async (e) => {
                 type="date"
                 value={eventForm.date}
                 onChange={(e) =>
-                  setEventForm({ ...eventForm, date: e.target.value })
+                  setEventForm({
+                    ...eventForm,
+                    date: e.target.value,
+                  })
                 }
                 required
               />
@@ -446,7 +537,10 @@ const handleEventSubmit = async (e) => {
                 type="time"
                 value={eventForm.time}
                 onChange={(e) =>
-                  setEventForm({ ...eventForm, time: e.target.value })
+                  setEventForm({
+                    ...eventForm,
+                    time: e.target.value,
+                  })
                 }
                 required
               />
@@ -457,7 +551,10 @@ const handleEventSubmit = async (e) => {
                 placeholder="e.g. Main Auditorium"
                 value={eventForm.location}
                 onChange={(e) =>
-                  setEventForm({ ...eventForm, location: e.target.value })
+                  setEventForm({
+                    ...eventForm,
+                    location: e.target.value,
+                  })
                 }
                 required
               />
@@ -467,7 +564,10 @@ const handleEventSubmit = async (e) => {
                 placeholder="Describe the event..."
                 value={eventForm.description}
                 onChange={(e) =>
-                  setEventForm({ ...eventForm, description: e.target.value })
+                  setEventForm({
+                    ...eventForm,
+                    description: e.target.value,
+                  })
                 }
                 required
               />
@@ -477,7 +577,10 @@ const handleEventSubmit = async (e) => {
                 type="text"
                 value={eventForm.icon}
                 onChange={(e) =>
-                  setEventForm({ ...eventForm, icon: e.target.value })
+                  setEventForm({
+                    ...eventForm,
+                    icon: e.target.value,
+                  })
                 }
                 required
               />
@@ -488,14 +591,27 @@ const handleEventSubmit = async (e) => {
                 min="1"
                 value={eventForm.seats}
                 onChange={(e) =>
-                  setEventForm({ ...eventForm, seats: e.target.value })
+                  setEventForm({
+                    ...eventForm,
+                    seats: e.target.value,
+                  })
                 }
                 required
               />
 
               <button type="submit" className="admin-submit">
-                + Create Event
+                {editingEvent ? "Save Changes" : "+ Create Event"}
               </button>
+
+              {editingEvent && (
+                <button
+                  type="button"
+                  className="admin-cancel"
+                  onClick={resetEventForm}
+                >
+                  Cancel Editing
+                </button>
+              )}
             </form>
           </div>
 
@@ -513,20 +629,33 @@ const handleEventSubmit = async (e) => {
 
                     <div>
                       <h3>{event.title}</h3>
-                      <p>{event.date} · {event.location}</p>
+                      <p>
+                        {event.date} · {event.location}
+                      </p>
                     </div>
                   </div>
 
-                  <button
-                    className="admin-delete"
-                    onClick={() => handleDeleteEvent(event.id)}
-                  >
-                    Delete
-                  </button>
+                  <div className="admin-actions">
+                    <button
+                      className="admin-edit"
+                      onClick={() => handleEditEvent(event)}
+                    >
+                      Edit
+                    </button>
+
+                    <button
+                      className="admin-delete"
+                      onClick={() => handleDeleteEvent(event.id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
                 </div>
               ))}
 
-              {events.length === 0 && <p>No events available yet.</p>}
+              {events.length === 0 && (
+                <p>No events available yet.</p>
+              )}
             </div>
           </div>
         </div>

@@ -1,7 +1,19 @@
 
-// Simulated API delay
+// Simulated API delay with offline detection
 const delay = (ms) =>
-  new Promise((resolve) => setTimeout(resolve, ms));
+  new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (!navigator.onLine) {
+        reject(
+          new Error(
+            "You are offline. Please check your internet connection and try again."
+          )
+        );
+      } else {
+        resolve();
+      }
+    }, ms);
+  });
 
 // Simulate occasional API errors
 const simulateFailure = () => {
@@ -93,13 +105,8 @@ let events = [
 ];
 
 // Sample registrations
-const registrations = [
-  { id: 1, studentId: 1, eventId: 1 },
-  { id: 2, studentId: 2, eventId: 2 },
-  { id: 3, studentId: 3, eventId: 3 },
-  { id: 4, studentId: 4, eventId: 4 },
-  { id: 5, studentId: 5, eventId: 5 },
-];
+// Registrations
+let registrations = [];
 // Load saved data from browser storage
 const loadSavedData = (key, defaultData) => {
   try {
@@ -115,9 +122,10 @@ const saveData = (key, data) => {
   localStorage.setItem(key, JSON.stringify(data));
 };
 
-// Restore saved events and clubs
+// Restore saved events, clubs, and registrations
 clubs = loadSavedData("clubsphere_clubs", clubs);
 events = loadSavedData("clubsphere_events", events);
+registrations = loadSavedData("clubsphere_registrations", []);
 // Export simulated API
 export const mockApi = {
   getClubs: async () => {
@@ -143,7 +151,49 @@ export const mockApi = {
     simulateFailure();
     return registrations;
   },
+// REGISTER a student for an event
+createRegistration: async (registration) => {
+  await delay(700);
+  simulateFailure();
 
+  const alreadyRegistered = registrations.some(
+    (item) =>
+      item.eventId === registration.eventId &&
+      item.studentEmail === registration.studentEmail
+  );
+
+  if (alreadyRegistered) {
+    throw new Error("You are already registered for this event.");
+  }
+
+  registrations = [...registrations, registration];
+
+  saveData("clubsphere_registrations", registrations);
+
+  return registration;
+},
+
+// CANCEL a student registration
+deleteRegistration: async (id) => {
+  await delay(700);
+  simulateFailure();
+
+  const exists = registrations.some(
+    (registration) => registration.id === id
+  );
+
+  if (!exists) {
+    throw new Error("Registration not found.");
+  }
+
+  registrations = registrations.filter(
+    (registration) => registration.id !== id
+  );
+
+  saveData("clubsphere_registrations", registrations);
+
+  return id;
+},
   // CREATE a new club
  createClub: async (club) => {
   await delay(700);
@@ -189,6 +239,25 @@ createEvent: async (event) => {
   events = [...events, event];
   saveData("clubsphere_events", events);
   return event;
+},
+// UPDATE an existing event
+updateEvent: async (updatedEvent) => {
+  await delay(700);
+  simulateFailure();
+
+  const exists = events.some(
+    (event) => event.id === updatedEvent.id
+  );
+
+  if (!exists) throw new Error("Event not found.");
+
+  events = events.map((event) =>
+    event.id === updatedEvent.id ? updatedEvent : event
+  );
+
+  saveData("clubsphere_events", events);
+
+  return updatedEvent;
 },
   // DELETE an event
  deleteEvent: async (id) => {

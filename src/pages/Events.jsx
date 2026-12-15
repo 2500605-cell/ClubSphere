@@ -4,20 +4,49 @@ import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
 import { fetchEvents } from "../features/events/eventsSlice";
+
 import {
-  addRegistration,
-  cancelRegistration,
+  fetchRegistrations,
+  createRegistrationAsync,
+  deleteRegistrationAsync,
 } from "../features/registrations/registrationsSlice";
+
+const getErrorMessage = (error) => {
+  if (typeof error === "string") return error;
+  if (error?.message) return error.message;
+  return "Something went wrong. Please try again.";
+};
+
+// Convert both "10:00 AM" and "10:00" into minutes
+const getTimeInMinutes = (time) => {
+  if (!time) return null;
+
+  const value = time.trim().toUpperCase();
+  const match = value.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/);
+
+  if (!match) return null;
+
+  let hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  const period = match[3];
+
+  if (minutes > 59 || hours > 23) return null;
+
+  if (period) {
+    if (hours < 1 || hours > 12) return null;
+    if (period === "AM" && hours === 12) hours = 0;
+    if (period === "PM" && hours !== 12) hours += 12;
+  }
+
+  return hours * 60 + minutes;
+};
 
 function Events() {
   const dispatch = useDispatch();
 
-  const { events, loading, error } = useSelector(
+  const { events, loading, error, hasLoaded } = useSelector(
     (state) => state.events
   );
-  const hasLoaded = useSelector(
-  (state) => state.events.hasLoaded
-);
 
   const { registrations } = useSelector(
     (state) => state.registrations
@@ -29,12 +58,15 @@ function Events() {
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
+  const [message, setMessage] = useState("");
 
- useEffect(() => {
-  if (!hasLoaded) {
-    dispatch(fetchEvents());
-  }
-}, [dispatch, hasLoaded]);
+  useEffect(() => {
+    if (!hasLoaded) {
+      dispatch(fetchEvents());
+    }
+
+    dispatch(fetchRegistrations());
+  }, [dispatch, hasLoaded]);
 
   const isStudent =
     isAuthenticated && currentUser?.role === "student";
@@ -63,18 +95,67 @@ function Events() {
     );
   };
 
-  const handleRegister = (event) => {
-    dispatch(
-      addRegistration({
-        id: Date.now(),
-        eventId: event.id,
-        studentEmail: currentUser.email,
-      })
-    );
+  const hasTimeConflict = (event) => {
+    const newEventTime = getTimeInMinutes(event.time);
+
+    if (newEventTime === null) return false;
+
+    return registrations.some((registration) => {
+      if (registration.studentEmail !== currentUser?.email) {
+        return false;
+      }
+
+      if (registration.eventId === event.id) {
+        return false;
+      }
+
+      const registeredEvent = events.find(
+        (item) => item.id === registration.eventId
+      );
+
+      if (!registeredEvent) return false;
+
+      return (
+        registeredEvent.date === event.date &&
+        getTimeInMinutes(registeredEvent.time) === newEventTime
+      );
+    });
   };
 
-  const handleCancel = (registrationId) => {
-    dispatch(cancelRegistration(registrationId));
+  const handleRegister = async (event) => {
+    setMessage("");
+
+    if (hasTimeConflict(event)) {
+      setMessage(
+        `Registration blocked! "${event.title}" has the same date and start time as another event you have registered for.`
+      );
+      return;
+    }
+
+    try {
+      await dispatch(
+        createRegistrationAsync({
+          id: Date.now(),
+          eventId: event.id,
+          studentEmail: currentUser.email,
+        })
+      ).unwrap();
+
+      setMessage(`Successfully registered for ${event.title}!`);
+    } catch (error) {
+      setMessage(getErrorMessage(error));
+    }
+  };
+
+  const handleCancel = async (registrationId) => {
+    setMessage("");
+
+    try {
+      await dispatch(deleteRegistrationAsync(registrationId)).unwrap();
+      setMessage("Registration cancelled successfully!");
+    } catch (error) {
+      setMessage(getErrorMessage(error));
+    }
   };
 
   return (
@@ -108,13 +189,19 @@ function Events() {
         </select>
       </div>
 
+      {message && (
+        <p className="events-message" role="alert">
+          {message}
+        </p>
+      )}
+
       {loading && (
         <p className="events-message">Loading events...</p>
       )}
 
       {error && (
         <div className="events-message">
-          <p>{error}</p>
+          <p>{getErrorMessage(error)}</p>
           <button onClick={() => dispatch(fetchEvents())}>
             Try Again
           </button>
@@ -137,6 +224,7 @@ function Events() {
                 <span className="event-icon">
                   {event.icon || "✦"}
                 </span>
+
                 <span className="event-category">
                   {event.category}
                 </span>

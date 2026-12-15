@@ -25,6 +25,17 @@ export const createEventAsync = createAsyncThunk(
     }
   }
 );
+// UPDATE an existing event
+export const updateEventAsync = createAsyncThunk(
+  "events/updateEvent",
+  async (event, { rejectWithValue }) => {
+    try {
+      return await mockApi.updateEvent(event);
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
 
 // DELETE event
 export const removeEventAsync = createAsyncThunk(
@@ -93,6 +104,18 @@ const eventsSlice = createSlice({
         state.events.push(action.payload);
         state.error = null;
       })
+      .addCase(updateEventAsync.fulfilled, (state, action) => {
+  const index = state.events.findIndex(
+    (event) => event.id === action.payload.id
+  );
+
+  if (index !== -1) {
+    state.events[index] = action.payload;
+  }
+})
+.addCase(updateEventAsync.rejected, (state, action) => {
+  state.error = action.payload;
+})
       .addCase(createEventAsync.rejected, (state, action) => {
         state.error = action.payload;
       })
