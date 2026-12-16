@@ -57,6 +57,7 @@ const recordActivity = (action, details, type) => {
 
 // Sample clubs
 let clubs = [
+<<<<<<< HEAD
   {
     id: 1,
     name: "Tech Society",
@@ -97,6 +98,13 @@ let clubs = [
     icon: "📚",
     members: 45,
   },
+=======
+  { id: 1, name: "Tech Society", category: "Technology", description: "Explore coding, AI and innovation.", icon: "💻", members: 120 },
+  { id: 2, name: "Creative Minds", category: "Arts", description: "Express creativity through art and photography.", icon: "🎨", members: 85 },
+  { id: 3, name: "Sports Club", category: "Sports", description: "Stay active and compete in sports.", icon: "🏆", members: 150 },
+  { id: 4, name: "Debate Society", category: "Education", description: "Develop confidence and communication skills.", icon: "🎤", members: 65 },
+  { id: 5, name: "Literary Circle", category: "Literature", description: "Discover books, poetry and writing.", icon: "📚", members: 45 },
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
 ];
 
 // Sample students
@@ -118,8 +126,12 @@ let events = [
     date: "2026-12-15",
     time: "10:00 AM",
     location: "Computer Lab",
+<<<<<<< HEAD
     description:
       "Build innovative projects and compete with talented developers.",
+=======
+    description: "Build innovative projects and compete with talented developers.",
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
     icon: "💻",
     seats: 50,
   },
@@ -131,8 +143,12 @@ let events = [
     date: "2026-12-17",
     time: "12:00 PM",
     location: "Main Auditorium",
+<<<<<<< HEAD
     description:
       "Showcase your creativity through amazing photography.",
+=======
+    description: "Showcase your creativity through amazing photography.",
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
     icon: "📸",
     seats: 40,
   },
@@ -144,8 +160,12 @@ let events = [
     date: "2026-12-19",
     time: "09:00 AM",
     location: "University Sports Ground",
+<<<<<<< HEAD
     description:
       "Compete, support your teams and celebrate sportsmanship.",
+=======
+    description: "Compete, support your teams and celebrate sportsmanship.",
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
     icon: "🏆",
     seats: 100,
   },
@@ -157,8 +177,12 @@ let events = [
     date: "2026-12-21",
     time: "11:00 AM",
     location: "Seminar Hall",
+<<<<<<< HEAD
     description:
       "Share ideas and demonstrate your public speaking skills.",
+=======
+    description: "Share ideas and demonstrate your public speaking skills.",
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
     icon: "🎤",
     seats: 60,
   },
@@ -170,8 +194,12 @@ let events = [
     date: "2026-12-23",
     time: "02:00 PM",
     location: "University Library",
+<<<<<<< HEAD
     description:
       "Enjoy an engaging afternoon of books and discussions.",
+=======
+    description: "Enjoy an engaging afternoon of books and discussions.",
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
     icon: "📚",
     seats: 30,
   },
@@ -180,6 +208,7 @@ let events = [
 // Sample registrations
 let registrations = [];
 
+<<<<<<< HEAD
 // Society president assignments
 let presidentAssignments = [];
 
@@ -233,27 +262,45 @@ const canManageSociety = (user, clubId) => {
 // Simulated API
 export const mockApi = {
   // Get clubs
+=======
+// Restore saved data
+clubs = loadSavedData("clubsphere_clubs", clubs);
+events = loadSavedData("clubsphere_events", events);
+registrations = loadSavedData("clubsphere_registrations", registrations);
+
+// Simulated API
+export const mockApi = {
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
   getClubs: async () => {
     await delay(700);
     simulateFailure();
     return clubs;
   },
 
+<<<<<<< HEAD
   // Get events
+=======
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
   getEvents: async () => {
     await delay(700);
     simulateFailure();
     return events;
   },
 
+<<<<<<< HEAD
   // Get students
+=======
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
   getStudents: async () => {
     await delay(700);
     simulateFailure();
     return students;
   },
 
+<<<<<<< HEAD
   // Get registrations
+=======
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
   getRegistrations: async () => {
     await delay(700);
     simulateFailure();
@@ -282,7 +329,10 @@ export const mockApi = {
     }
 
     registrations = [...registrations, registration];
+<<<<<<< HEAD
 
+=======
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
     saveData("clubsphere_registrations", registrations);
 
     const event = events.find(
@@ -291,9 +341,13 @@ export const mockApi = {
 
     recordActivity(
       "Event Registration",
+<<<<<<< HEAD
       `${registration.studentEmail} registered for ${
         event?.title || "an event"
       }.`,
+=======
+      `${registration.studentEmail} registered for ${event?.title || "an event"}.`,
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
       "registration"
     );
 
@@ -325,9 +379,13 @@ export const mockApi = {
 
     recordActivity(
       "Registration Cancelled",
+<<<<<<< HEAD
       `${registration.studentEmail} cancelled registration for ${
         event?.title || "an event"
       }.`,
+=======
+      `${registration.studentEmail} cancelled registration for ${event?.title || "an event"}.`,
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
       "registration"
     );
 
@@ -340,7 +398,10 @@ export const mockApi = {
     simulateFailure();
 
     clubs = [...clubs, club];
+<<<<<<< HEAD
 
+=======
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
     saveData("clubsphere_clubs", clubs);
 
     recordActivity(
@@ -392,7 +453,10 @@ export const mockApi = {
     }
 
     clubs = clubs.filter((item) => item.id !== id);
+<<<<<<< HEAD
 
+=======
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
     saveData("clubsphere_clubs", clubs);
 
     recordActivity(
@@ -410,7 +474,10 @@ export const mockApi = {
     simulateFailure();
 
     events = [...events, event];
+<<<<<<< HEAD
 
+=======
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
     saveData("clubsphere_events", events);
 
     recordActivity(
@@ -462,7 +529,10 @@ export const mockApi = {
     }
 
     events = events.filter((item) => item.id !== id);
+<<<<<<< HEAD
 
+=======
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
     saveData("clubsphere_events", events);
 
     recordActivity(
@@ -473,6 +543,7 @@ export const mockApi = {
 
     return id;
   },
+<<<<<<< HEAD
 
   // Get society announcements
   getAnnouncements: async (user) => {
@@ -722,4 +793,6 @@ export const mockApi = {
 
     return id;
   },
+=======
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
 };

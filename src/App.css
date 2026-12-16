@@ -1596,6 +1596,7 @@ tr:last-child td {
     flex-wrap: wrap;
   }
 }
+<<<<<<< HEAD
 
 /* INDIVIDUAL SOCIETY PAGES */
 
@@ -2163,3 +2164,5 @@ tr:last-child td {
   flex-wrap: wrap;
   margin-top: 25px;
 }
+=======
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683

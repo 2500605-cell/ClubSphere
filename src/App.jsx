@@ -6,19 +6,26 @@ import ProtectedRoute from "./components/ProtectedRoute";
 
 import Home from "./pages/Home";
 import Clubs from "./pages/Clubs";
+<<<<<<< HEAD
 import SocietyDetails from "./pages/SocietyDetails";
+=======
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
 import Events from "./pages/Events";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import StudentDashboard from "./pages/StudentDashboard";
+<<<<<<< HEAD
 import Announcements from "./pages/Announcements";
 import Profile from "./pages/Profile";
 import ManagePresidents from "./pages/ManagePresidents";
 import PresidentDashboard from "./pages/PresidentDashboard";
+=======
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
 
 function App() {
   return (
     <Routes>
+<<<<<<< HEAD
       <Route path="/login" element={<Login />} />
 
       <Route element={<MainLayout />}>
@@ -41,12 +48,25 @@ function App() {
           path="/dashboard"
           element={
             <ProtectedRoute allowedRoles={["admin"]}>
+=======
+      <Route path="/" element={<MainLayout />}>
+        <Route index element={<Home />} />
+        <Route path="clubs" element={<Clubs />} />
+        <Route path="events" element={<Events />} />
+        <Route path="login" element={<Login />} />
+
+        <Route
+          path="dashboard"
+          element={
+            <ProtectedRoute>
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
               <Dashboard />
             </ProtectedRoute>
           }
         />
 
         <Route
+<<<<<<< HEAD
           path="/manage-presidents"
           element={
             <ProtectedRoute allowedRoles={["admin"]}>
@@ -71,6 +91,10 @@ function App() {
               <PresidentDashboard />
             </ProtectedRoute>
           }
+=======
+          path="student-dashboard"
+          element={<StudentDashboard />}
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
         />
       </Route>
     </Routes>
