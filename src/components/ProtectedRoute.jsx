@@ -7,10 +7,12 @@ function ProtectedRoute({ children, allowedRoles = ["admin"] }) {
     (state) => state.auth
   );
 
+  // Redirect users who are not logged in.
   if (!isAuthenticated || !currentUser) {
     return <Navigate to="/login" replace />;
   }
 
+  // Check whether the user's role is allowed.
   if (!allowedRoles.includes(currentUser.role)) {
     if (currentUser.role === "admin") {
       return <Navigate to="/dashboard" replace />;

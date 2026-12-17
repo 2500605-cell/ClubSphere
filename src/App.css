@@ -1596,3 +1596,573 @@ tr:last-child td {
     flex-wrap: wrap;
   }
 }
+<<<<<<< HEAD
+
+/* INDIVIDUAL SOCIETY PAGES */
+
+.society-image-card {
+  overflow: hidden;
+}
+
+.society-image-link {
+  display: block;
+  margin: -25px -25px 22px;
+  overflow: hidden;
+}
+
+.society-card-image {
+  width: 100%;
+  height: 190px;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.society-image-card:hover .society-card-image {
+  transform: scale(1.04);
+}
+
+.society-details-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 35px 20px 70px;
+}
+
+.society-back-link {
+  display: inline-block;
+  color: var(--teal);
+  font-weight: 700;
+  margin-bottom: 22px;
+}
+
+.society-hero {
+  min-height: 390px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--deep);
+}
+
+.society-hero > img {
+  width: 100%;
+  height: 390px;
+  object-fit: cover;
+}
+
+.society-hero-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding: 40px;
+  background: linear-gradient(
+    90deg,
+    rgba(25, 43, 36, 0.92),
+    rgba(25, 43, 36, 0.15)
+  );
+  color: white;
+}
+
+.society-hero-overlay h1 {
+  color: white;
+  font-size: clamp(32px, 5vw, 52px);
+  margin: 15px 0;
+}
+
+.society-hero-overlay > p {
+  max-width: 600px;
+  color: white;
+}
+
+.society-hero-stats {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+  color: white;
+  font-size: 13px;
+}
+
+.society-details-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 22px;
+  margin: 30px 0;
+}
+
+.society-info-panel,
+.society-announcement-preview {
+  padding: 28px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+}
+
+.society-info-panel h2,
+.society-announcement-preview h2 {
+  margin: 12px 0;
+}
+
+.society-info-panel p {
+  color: var(--muted);
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.society-events-section {
+  padding: 35px 0;
+}
+
+.society-announcement-preview {
+  margin-top: 25px;
+}
+
+.society-announcement-preview p {
+  color: var(--muted);
+  margin-bottom: 20px;
+}
+
+.society-message {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--muted);
+}
+
+@media (max-width: 750px) {
+  .society-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .society-hero,
+  .society-hero > img {
+    min-height: 350px;
+    height: 350px;
+  }
+
+  .society-hero-overlay {
+    padding: 22px;
+  }
+
+  .society-image-link {
+    margin: -25px -25px 20px;
+  }
+}
+
+/* SOCIETY ANNOUNCEMENTS */
+
+.announcements-page {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.announcements-heading {
+  margin-bottom: 35px;
+}
+
+.announcements-heading h1 {
+  font-size: clamp(32px, 4vw, 46px);
+  margin: 10px 0;
+}
+
+.announcements-heading p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.announcement-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px;
+  margin-bottom: 45px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: white;
+  box-shadow: var(--shadow);
+}
+
+.announcement-form h2 {
+  margin-bottom: 12px;
+}
+
+.announcement-form label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--deep);
+}
+
+.announcement-form input,
+.announcement-form select,
+.announcement-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: white;
+  color: var(--deep);
+  font: inherit;
+}
+
+.announcement-form textarea {
+  resize: vertical;
+}
+
+.announcement-form-actions,
+.announcement-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.announcements-list-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.announcements-list-heading span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.announcements-list {
+  display: grid;
+  gap: 18px;
+}
+
+.announcement-card {
+  padding: 25px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: white;
+  box-shadow: var(--shadow);
+}
+
+.announcement-card-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.announcement-category {
+  padding: 6px 11px;
+  border-radius: 20px;
+  background: var(--aqua);
+  color: var(--deep);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.announcement-date {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.announcement-card h3 {
+  font-size: 21px;
+  margin-bottom: 7px;
+}
+
+.announcement-society {
+  color: var(--coral);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.announcement-card > p {
+  color: var(--muted);
+  line-height: 1.8;
+  margin-top: 15px;
+  white-space: pre-wrap;
+}
+
+.announcement-actions button {
+  padding: 8px 15px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--aqua);
+  color: var(--deep);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.announcement-actions button:last-child {
+  background: #f7e8e2;
+  color: #9b4933;
+}
+
+.announcement-error {
+  color: var(--coral);
+  font-size: 13px;
+}
+
+@media (max-width: 650px) {
+  .announcement-form {
+    padding: 20px;
+  }
+
+  .announcements-list-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* STUDENT PROFILE */
+
+.profile-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 20px 70px;
+}
+
+.profile-heading {
+  margin-bottom: 30px;
+}
+
+.profile-heading h1 {
+  font-size: 42px;
+  margin: 10px 0;
+}
+
+.profile-heading p {
+  color: var(--muted);
+}
+
+.profile-layout {
+  display: grid;
+  grid-template-columns: 0.8fr 1.4fr;
+  align-items: start;
+  gap: 25px;
+}
+
+.profile-preview,
+.profile-form {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: var(--shadow);
+}
+
+.profile-preview {
+  text-align: center;
+  position: sticky;
+  top: 25px;
+}
+
+.profile-avatar {
+  width: 125px;
+  height: 125px;
+  margin: 0 auto 18px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--aqua);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--deep);
+  font-size: 38px;
+  font-weight: 800;
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-preview h2 {
+  font-size: 23px;
+  margin-bottom: 6px;
+}
+
+.profile-preview > p {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.profile-preview-details {
+  display: grid;
+  gap: 10px;
+  margin: 22px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.profile-role {
+  display: inline-block;
+  padding: 7px 16px;
+  border-radius: 20px;
+  background: var(--aqua);
+  color: var(--deep);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.profile-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.profile-form-heading {
+  margin-bottom: 15px;
+}
+
+.profile-form-heading h2 {
+  margin-bottom: 5px;
+}
+
+.profile-form-heading p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.profile-form label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--deep);
+}
+
+.profile-form input,
+.profile-form select,
+.profile-form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: white;
+  color: var(--deep);
+}
+
+.profile-form textarea {
+  resize: vertical;
+}
+
+.profile-remove-photo {
+  align-self: flex-start;
+  border: none;
+  background: transparent;
+  color: var(--coral);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.profile-success {
+  color: var(--teal);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.profile-save {
+  margin-top: 8px;
+  padding: 13px;
+}
+
+@media (max-width: 750px) {
+  .profile-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-preview {
+    position: static;
+  }
+
+  .profile-heading h1 {
+    font-size: 34px;
+  }
+}
+
+/* PRESIDENT MANAGEMENT */
+
+.presidents-page {
+  max-width: 1050px;
+  margin: 0 auto;
+  padding: 40px 20px 70px;
+}
+
+.president-form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 28px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+}
+
+.president-form input,
+.president-form select {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: white;
+  color: var(--deep);
+}
+
+.president-form label {
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.president-list {
+  margin-top: 35px;
+}
+
+.president-list h2 {
+  margin-bottom: 18px;
+}
+
+.president-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 20px;
+  margin-bottom: 14px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  box-shadow: var(--shadow);
+}
+
+.president-card p {
+  color: var(--muted);
+  margin-top: 5px;
+  font-size: 13px;
+}
+
+.president-card button {
+  padding: 9px 15px;
+  border: none;
+  border-radius: 8px;
+  background: #f7e8e2;
+  color: #9b4933;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.president-success {
+  color: var(--teal);
+  font-weight: 700;
+  margin-top: 15px;
+}
+
+.president-actions {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-top: 25px;
+}
+=======
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683

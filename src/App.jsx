@@ -23,20 +23,10 @@ function App() {
 
       <Route element={<MainLayout />}>
         <Route path="/" element={<Home />} />
-
         <Route path="/clubs" element={<Clubs />} />
-
-        <Route
-          path="/societies/:clubId"
-          element={<SocietyDetails />}
-        />
-
+        <Route path="/societies/:clubId" element={<SocietyDetails />} />
         <Route path="/events" element={<Events />} />
-
-        <Route
-          path="/announcements"
-          element={<Announcements />}
-        />
+        <Route path="/announcements" element={<Announcements />} />
 
         <Route
           path="/profile"

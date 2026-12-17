@@ -57,11 +57,54 @@ const recordActivity = (action, details, type) => {
 
 // Sample clubs
 let clubs = [
+<<<<<<< HEAD
+  {
+    id: 1,
+    name: "Tech Society",
+    category: "Technology",
+    description: "Explore coding, AI and innovation.",
+    icon: "💻",
+    members: 120,
+  },
+  {
+    id: 2,
+    name: "Creative Minds",
+    category: "Arts",
+    description: "Express creativity through art and photography.",
+    icon: "🎨",
+    members: 85,
+  },
+  {
+    id: 3,
+    name: "Sports Club",
+    category: "Sports",
+    description: "Stay active and compete in sports.",
+    icon: "🏆",
+    members: 150,
+  },
+  {
+    id: 4,
+    name: "Debate Society",
+    category: "Education",
+    description: "Develop confidence and communication skills.",
+    icon: "🎤",
+    members: 65,
+  },
+  {
+    id: 5,
+    name: "Literary Circle",
+    category: "Literature",
+    description: "Discover books, poetry and writing.",
+    icon: "📚",
+    members: 45,
+  },
+=======
   { id: 1, name: "Tech Society", category: "Technology", description: "Explore coding, AI and innovation.", icon: "💻", members: 120 },
   { id: 2, name: "Creative Minds", category: "Arts", description: "Express creativity through art and photography.", icon: "🎨", members: 85 },
   { id: 3, name: "Sports Club", category: "Sports", description: "Stay active and compete in sports.", icon: "🏆", members: 150 },
   { id: 4, name: "Debate Society", category: "Education", description: "Develop confidence and communication skills.", icon: "🎤", members: 65 },
   { id: 5, name: "Literary Circle", category: "Literature", description: "Discover books, poetry and writing.", icon: "📚", members: 45 },
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
 ];
 
 // Sample students
@@ -83,7 +126,12 @@ let events = [
     date: "2026-12-15",
     time: "10:00 AM",
     location: "Computer Lab",
+<<<<<<< HEAD
+    description:
+      "Build innovative projects and compete with talented developers.",
+=======
     description: "Build innovative projects and compete with talented developers.",
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
     icon: "💻",
     seats: 50,
   },
@@ -95,7 +143,12 @@ let events = [
     date: "2026-12-17",
     time: "12:00 PM",
     location: "Main Auditorium",
+<<<<<<< HEAD
+    description:
+      "Showcase your creativity through amazing photography.",
+=======
     description: "Showcase your creativity through amazing photography.",
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
     icon: "📸",
     seats: 40,
   },
@@ -107,7 +160,12 @@ let events = [
     date: "2026-12-19",
     time: "09:00 AM",
     location: "University Sports Ground",
+<<<<<<< HEAD
+    description:
+      "Compete, support your teams and celebrate sportsmanship.",
+=======
     description: "Compete, support your teams and celebrate sportsmanship.",
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
     icon: "🏆",
     seats: 100,
   },
@@ -119,7 +177,12 @@ let events = [
     date: "2026-12-21",
     time: "11:00 AM",
     location: "Seminar Hall",
+<<<<<<< HEAD
+    description:
+      "Share ideas and demonstrate your public speaking skills.",
+=======
     description: "Share ideas and demonstrate your public speaking skills.",
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
     icon: "🎤",
     seats: 60,
   },
@@ -131,7 +194,12 @@ let events = [
     date: "2026-12-23",
     time: "02:00 PM",
     location: "University Library",
+<<<<<<< HEAD
+    description:
+      "Enjoy an engaging afternoon of books and discussions.",
+=======
     description: "Enjoy an engaging afternoon of books and discussions.",
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
     icon: "📚",
     seats: 30,
   },
@@ -140,6 +208,61 @@ let events = [
 // Sample registrations
 let registrations = [];
 
+<<<<<<< HEAD
+// Society president assignments
+let presidentAssignments = [];
+
+// Society announcements
+let announcements = [];
+
+// Restore saved data
+clubs = loadSavedData("clubsphere_clubs", clubs);
+events = loadSavedData("clubsphere_events", events);
+registrations = loadSavedData(
+  "clubsphere_registrations",
+  registrations
+);
+presidentAssignments = loadSavedData(
+  "clubsphere_presidents",
+  presidentAssignments
+);
+announcements = loadSavedData(
+  "clubsphere_announcements",
+  announcements
+);
+
+// Role and society permission checks
+const requireAdmin = (user) => {
+  if (user?.role !== "admin") {
+    throw new Error("Only the main admin can perform this action.");
+  }
+};
+
+const canManageSociety = (user, clubId) => {
+  if (user?.role === "admin") {
+    return true;
+  }
+
+  if (user?.role !== "president") {
+    return false;
+  }
+
+  const assignment = presidentAssignments.find(
+    (item) =>
+      item.email?.toLowerCase() === user.email?.toLowerCase() &&
+      String(item.clubId) === String(clubId)
+  );
+
+  return (
+    Boolean(assignment) &&
+    String(user.assignedClubId) === String(clubId)
+  );
+};
+
+// Simulated API
+export const mockApi = {
+  // Get clubs
+=======
 // Restore saved data
 clubs = loadSavedData("clubsphere_clubs", clubs);
 events = loadSavedData("clubsphere_events", events);
@@ -147,24 +270,37 @@ registrations = loadSavedData("clubsphere_registrations", registrations);
 
 // Simulated API
 export const mockApi = {
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
   getClubs: async () => {
     await delay(700);
     simulateFailure();
     return clubs;
   },
 
+<<<<<<< HEAD
+  // Get events
+=======
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
   getEvents: async () => {
     await delay(700);
     simulateFailure();
     return events;
   },
 
+<<<<<<< HEAD
+  // Get students
+=======
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
   getStudents: async () => {
     await delay(700);
     simulateFailure();
     return students;
   },
 
+<<<<<<< HEAD
+  // Get registrations
+=======
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
   getRegistrations: async () => {
     await delay(700);
     simulateFailure();
@@ -193,6 +329,10 @@ export const mockApi = {
     }
 
     registrations = [...registrations, registration];
+<<<<<<< HEAD
+
+=======
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
     saveData("clubsphere_registrations", registrations);
 
     const event = events.find(
@@ -201,7 +341,13 @@ export const mockApi = {
 
     recordActivity(
       "Event Registration",
+<<<<<<< HEAD
+      `${registration.studentEmail} registered for ${
+        event?.title || "an event"
+      }.`,
+=======
       `${registration.studentEmail} registered for ${event?.title || "an event"}.`,
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
       "registration"
     );
 
@@ -233,7 +379,13 @@ export const mockApi = {
 
     recordActivity(
       "Registration Cancelled",
+<<<<<<< HEAD
+      `${registration.studentEmail} cancelled registration for ${
+        event?.title || "an event"
+      }.`,
+=======
       `${registration.studentEmail} cancelled registration for ${event?.title || "an event"}.`,
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
       "registration"
     );
 
@@ -246,6 +398,10 @@ export const mockApi = {
     simulateFailure();
 
     clubs = [...clubs, club];
+<<<<<<< HEAD
+
+=======
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
     saveData("clubsphere_clubs", clubs);
 
     recordActivity(
@@ -297,6 +453,10 @@ export const mockApi = {
     }
 
     clubs = clubs.filter((item) => item.id !== id);
+<<<<<<< HEAD
+
+=======
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
     saveData("clubsphere_clubs", clubs);
 
     recordActivity(
@@ -314,6 +474,10 @@ export const mockApi = {
     simulateFailure();
 
     events = [...events, event];
+<<<<<<< HEAD
+
+=======
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
     saveData("clubsphere_events", events);
 
     recordActivity(
@@ -365,6 +529,10 @@ export const mockApi = {
     }
 
     events = events.filter((item) => item.id !== id);
+<<<<<<< HEAD
+
+=======
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
     saveData("clubsphere_events", events);
 
     recordActivity(
@@ -375,4 +543,256 @@ export const mockApi = {
 
     return id;
   },
+<<<<<<< HEAD
+
+  // Get society announcements
+  getAnnouncements: async (user) => {
+    await delay(300);
+
+    if (user?.role === "president") {
+      return announcements.filter((item) =>
+        canManageSociety(user, item.clubId)
+      );
+    }
+
+    return announcements;
+  },
+
+  // Create announcement
+  createAnnouncement: async (announcement, user) => {
+    await delay(300);
+
+    if (!canManageSociety(user, announcement.clubId)) {
+      throw new Error(
+        "You are not allowed to publish announcements for this society."
+      );
+    }
+
+    const newAnnouncement = {
+      ...announcement,
+      id: Date.now(),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    announcements = [newAnnouncement, ...announcements];
+
+    saveData("clubsphere_announcements", announcements);
+
+    recordActivity(
+      "Announcement Published",
+      `Published announcement: ${newAnnouncement.title}`,
+      "announcement"
+    );
+
+    return newAnnouncement;
+  },
+
+  // Update announcement
+  updateAnnouncement: async (updatedAnnouncement, user) => {
+    await delay(300);
+
+    const existing = announcements.find(
+      (item) =>
+        String(item.id) === String(updatedAnnouncement.id)
+    );
+
+    if (!existing) {
+      throw new Error("Announcement not found.");
+    }
+
+    if (!canManageSociety(user, existing.clubId)) {
+      throw new Error("You cannot edit this announcement.");
+    }
+
+    if (
+      String(updatedAnnouncement.clubId) !==
+        String(existing.clubId) &&
+      !canManageSociety(user, updatedAnnouncement.clubId)
+    ) {
+      throw new Error(
+        "You cannot move this announcement to another society."
+      );
+    }
+
+    const savedAnnouncement = {
+      ...existing,
+      ...updatedAnnouncement,
+      updatedAt: new Date().toISOString(),
+    };
+
+    announcements = announcements.map((item) =>
+      String(item.id) === String(savedAnnouncement.id)
+        ? savedAnnouncement
+        : item
+    );
+
+    saveData("clubsphere_announcements", announcements);
+
+    return savedAnnouncement;
+  },
+
+  // Delete announcement
+  deleteAnnouncement: async (id, user) => {
+    await delay(300);
+
+    const existing = announcements.find(
+      (item) => String(item.id) === String(id)
+    );
+
+    if (!existing) {
+      throw new Error("Announcement not found.");
+    }
+
+    if (!canManageSociety(user, existing.clubId)) {
+      throw new Error("You cannot delete this announcement.");
+    }
+
+    announcements = announcements.filter(
+      (item) => String(item.id) !== String(id)
+    );
+
+    saveData("clubsphere_announcements", announcements);
+
+    recordActivity(
+      "Announcement Deleted",
+      `Deleted announcement ID: ${id}`,
+      "announcement"
+    );
+
+    return id;
+  },
+
+  // Authenticate a society president
+  authenticatePresident: async (email, password) => {
+    await delay(300);
+
+    const cleanEmail = email.trim().toLowerCase();
+
+    const assignment = presidentAssignments.find(
+      (item) =>
+        item.email?.trim().toLowerCase() === cleanEmail
+    );
+
+    if (!assignment) {
+      throw new Error(
+        "This email has not been assigned as a society president."
+      );
+    }
+
+    if (
+      !assignment.password ||
+      assignment.password !== password
+    ) {
+      throw new Error("Incorrect president password.");
+    }
+
+    return {
+      email: assignment.email,
+      name: assignment.name || cleanEmail.split("@")[0],
+      clubId: assignment.clubId,
+    };
+  },
+
+  // Get president assignments
+  getPresidentAssignments: async (user) => {
+    await delay(300);
+
+    if (user?.role === "admin") {
+      return presidentAssignments;
+    }
+
+    if (user?.role === "president") {
+      return presidentAssignments.filter(
+        (item) =>
+          item.email?.toLowerCase() ===
+            user.email?.toLowerCase() &&
+          String(item.clubId) ===
+            String(user.assignedClubId)
+      );
+    }
+
+    throw new Error(
+      "You are not allowed to view president assignments."
+    );
+  },
+
+  // Assign a president to a society
+  assignPresident: async (assignment, user) => {
+    await delay(300);
+
+    requireAdmin(user);
+
+    const email = assignment.email.trim().toLowerCase();
+
+    if (
+      !assignment.password ||
+      assignment.password.length < 6
+    ) {
+      throw new Error(
+        "President password must be at least 6 characters long."
+      );
+    }
+
+    if (
+      !clubs.some(
+        (club) => String(club.id) === String(assignment.clubId)
+      )
+    ) {
+      throw new Error("Society not found.");
+    }
+
+    const existing = presidentAssignments.find(
+      (item) =>
+        String(item.clubId) === String(assignment.clubId) ||
+        item.email?.toLowerCase() === email
+    );
+
+    if (existing) {
+      throw new Error(
+        "This society already has a president, or this email is already assigned."
+      );
+    }
+
+    const newAssignment = {
+      ...assignment,
+      email,
+      clubId: String(assignment.clubId),
+      id: Date.now(),
+    };
+
+    presidentAssignments = [
+      ...presidentAssignments,
+      newAssignment,
+    ];
+
+    saveData("clubsphere_presidents", presidentAssignments);
+
+    return newAssignment;
+  },
+
+  // Remove a president assignment
+  removePresident: async (id, user) => {
+    await delay(300);
+
+    requireAdmin(user);
+
+    const exists = presidentAssignments.some(
+      (item) => String(item.id) === String(id)
+    );
+
+    if (!exists) {
+      throw new Error("President assignment not found.");
+    }
+
+    presidentAssignments = presidentAssignments.filter(
+      (item) => String(item.id) !== String(id)
+    );
+
+    saveData("clubsphere_presidents", presidentAssignments);
+
+    return id;
+  },
+=======
+>>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
 };

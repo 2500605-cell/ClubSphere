@@ -14,13 +14,17 @@ export function isStudent(user) {
 export function canManageSociety(user, clubId) {
   if (!user) return false;
 
-  if (isAdmin(user)) return true;
+  // Admin can manage every society.
+  if (isAdmin(user)) {
+    return true;
+  }
 
+  // President can manage only their assigned society.
   if (isPresident(user)) {
     return (
-      String(user.assignedClubId) === String(clubId) &&
       user.assignedClubId !== undefined &&
-      user.assignedClubId !== null
+      user.assignedClubId !== null &&
+      String(user.assignedClubId) === String(clubId)
     );
   }
 
