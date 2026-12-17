@@ -2,7 +2,7 @@
 import { Navigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 
-function ProtectedRoute({ children }) {
+function ProtectedRoute({ children, allowedRoles = ["admin"] }) {
   const { currentUser, isAuthenticated } = useSelector(
     (state) => state.auth
   );
@@ -11,7 +11,15 @@ function ProtectedRoute({ children }) {
     return <Navigate to="/login" replace />;
   }
 
-  if (currentUser.role !== "admin") {
+  if (!allowedRoles.includes(currentUser.role)) {
+    if (currentUser.role === "admin") {
+      return <Navigate to="/dashboard" replace />;
+    }
+
+    if (currentUser.role === "president") {
+      return <Navigate to="/president-dashboard" replace />;
+    }
+
     return <Navigate to="/" replace />;
   }
 
