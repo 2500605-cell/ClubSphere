@@ -9,6 +9,8 @@ import {
   removeClub,
 } from "../features/clubs/clubsSlice";
 import ActivityLog from "../components/ActivityLog";
+import { Link } from "react-router-dom";
+import { mockApi } from "../services/mockApi";
 import {
   fetchEvents,
   createEventAsync,
@@ -89,7 +91,8 @@ function Dashboard() {
   const [editingClub, setEditingClub] = useState(null);
   const [editingEvent, setEditingEvent] = useState(null);
   const [message, setMessage] = useState("");
-
+const [presidentAssignments, setPresidentAssignments] = useState([]);
+const [announcements, setAnnouncements] = useState([]);
   const [clubForm, setClubForm] = useState({
     name: "",
     category: "Technology",
@@ -122,6 +125,33 @@ function Dashboard() {
       dispatch(fetchRegistrations());
     }
   }, [dispatch, clubsLoaded, eventsLoaded, registrationsLoaded]);
+  useEffect(() => {
+  let isMounted = true;
+
+  const loadSocietyData = async () => {
+    try {
+      const [presidents, societyAnnouncements] = await Promise.all([
+        mockApi.getPresidentAssignments(admin),
+        mockApi.getAnnouncements(),
+      ]);
+
+      if (isMounted) {
+        setPresidentAssignments(presidents || []);
+        setAnnouncements(societyAnnouncements || []);
+      }
+    } catch (error) {
+      console.error("Could not load society overview:", error);
+    }
+  };
+
+  if (admin?.role === "admin") {
+    loadSocietyData();
+  }
+
+  return () => {
+    isMounted = false;
+  };
+}, [admin]);
 
   const categoryStats = events.reduce((stats, event) => {
     const category = event.category || "Other";
@@ -190,10 +220,7 @@ function Dashboard() {
 
     setMessage("Editing society: " + club.name);
 
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+  
   };
 
   // Add or Update Society
@@ -208,13 +235,16 @@ function Dashboard() {
     try {
       if (editingClub) {
         await dispatch(
-          editClub({
-            ...editingClub,
-            ...clubForm,
-            id: editingClub.id,
-            members: Number(clubForm.members),
-          })
-        ).unwrap();
+  editClub({
+    club: {
+      ...editingClub,
+      ...clubForm,
+      id: editingClub.id,
+      members: Number(clubForm.members),
+    },
+    user: admin,
+  })
+).unwrap();
 
         setMessage("Society updated successfully!");
       } else {
@@ -238,7 +268,12 @@ function Dashboard() {
   // Delete Society
   const handleDeleteClub = async (id) => {
     try {
-      await dispatch(removeClub(id)).unwrap();
+      await dispatch(
+  removeClub({
+    id,
+    user: admin,
+  })
+).unwrap();
       setMessage("Society deleted successfully!");
     } catch (error) {
       setMessage(error || "Could not delete society.");
@@ -377,7 +412,147 @@ function Dashboard() {
           <h2>{registrations.length}</h2>
         </div>
       </div>
+{/* Society-Specific Overview */}
+<div className="society-overview-section">
+  <div className="society-overview-heading">
+    <div>
+      <span className="admin-label">SOCIETY MANAGEMENT</span>
+      <h2>Society Overview</h2>
+      <p>
+        Monitor the performance, activities and leadership
+        of every campus society.
+      </p>
+    </div>
 
+    <span className="society-overview-count">
+      {clubs.length} Societies
+    </span>
+  </div>
+
+  <div className="society-overview-grid">
+    {clubs.map((club) => {
+      const societyEvents = events.filter(
+        (event) => String(event.clubId) === String(club.id)
+      );
+
+      const societyEventIds = societyEvents.map(
+        (event) => String(event.id)
+      );
+
+      const societyRegistrations = registrations.filter(
+        (registration) =>
+          societyEventIds.includes(String(registration.eventId))
+      );
+
+      const societyAnnouncements = announcements.filter(
+        (announcement) =>
+          String(announcement.clubId) === String(club.id)
+      );
+
+      const president = presidentAssignments.find(
+        (assignment) =>
+          String(assignment.clubId) === String(club.id)
+      );
+
+      return (
+        <div className="society-overview-card" key={club.id}>
+          <div className="society-overview-card-header">
+            <div className="society-overview-icon">
+              {(club.name || "S").charAt(0).toUpperCase()}
+            </div>
+
+            <div>
+              <h3>{club.name}</h3>
+              <span>{club.category || "General Society"}</span>
+            </div>
+          </div>
+
+          <p className="society-overview-description">
+            {club.description || "No description available."}
+          </p>
+
+          <div className="society-overview-metrics">
+            <div>
+              <strong>{club.members || 0}</strong>
+              <span>Members</span>
+            </div>
+
+            <div>
+              <strong>{societyEvents.length}</strong>
+              <span>Events</span>
+            </div>
+
+            <div>
+              <strong>{societyRegistrations.length}</strong>
+              <span>Registrations</span>
+            </div>
+
+            <div>
+              <strong>{societyAnnouncements.length}</strong>
+              <span>Announcements</span>
+            </div>
+          </div>
+
+          <div className="society-president-status">
+            <span className="society-president-label">
+              Society President
+            </span>
+
+            {president ? (
+              <div className="society-president-assigned">
+                <span className="society-status-dot"></span>
+                <div>
+                  <strong>
+                    {president.name || president.email.split("@")[0]}
+                  </strong>
+                  <small>{president.email}</small>
+                </div>
+              </div>
+            ) : (
+              <div className="society-president-unassigned">
+                <span className="society-status-dot"></span>
+                No President Assigned
+              </div>
+            )}
+          </div>
+
+          <div className="society-overview-actions">
+            <Link
+              to={`/societies/${club.id}`}
+              className="society-overview-link"
+            >
+              View Society
+            </Link>
+
+            <button
+  type="button"
+  className="society-overview-manage"
+  onClick={() => {
+    setActiveTab("societies");
+    handleEditClub(club);
+
+    setTimeout(() => {
+      document
+        .getElementById("society-form-panel")
+        ?.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
+    }, 150);
+  }}
+>
+  Manage Society
+</button>
+          </div>
+        </div>
+      );
+    })}
+
+    {clubs.length === 0 && (
+      <p>No societies are available yet.</p>
+    )}
+  </div>
+</div>
       {/* Statistics and Analytics */}
       <div className="admin-management">
         <div className="admin-panel">
@@ -523,8 +698,8 @@ function Dashboard() {
       {/* Society Management */}
       {activeTab === "societies" && (
         <div className="admin-management">
-          <div className="admin-panel">
-            <h2>{editingClub ? "Edit Society" : "Add New Society"}</h2>
+          <div className="admin-panel" id="society-form-panel">
+  <h2>{editingClub ? "Edit Society" : "Add New Society"}</h2>
             <p>Enter the details of your campus society.</p>
 
             <form className="admin-form" onSubmit={handleClubSubmit}>

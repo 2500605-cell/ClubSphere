@@ -1,8 +1,8 @@
-
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchClubs } from "../features/clubs/clubsSlice";
+import societyFallbackImage from "../assets/hero.png";
 
 const societyImages = {
   Technology:
@@ -76,9 +76,14 @@ function Clubs() {
                   src={
                     club.image ||
                     societyImages[club.category] ||
-                    "https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=900"
+                    societyFallbackImage
                   }
                   alt={`${club.name} society`}
+                  loading="lazy"
+                  onError={(event) => {
+                    event.currentTarget.onerror = null;
+                    event.currentTarget.src = societyFallbackImage;
+                  }}
                 />
               </Link>
 

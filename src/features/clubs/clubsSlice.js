@@ -17,9 +17,9 @@ export const fetchClubs = createAsyncThunk(
 // POST a new club
 export const createClub = createAsyncThunk(
   "clubs/createClub",
-  async (club, { rejectWithValue }) => {
+  async ({ club, user }, { rejectWithValue }) => {
     try {
-      return await mockApi.createClub(club);
+      return await mockApi.createClub(club, user);
     } catch (error) {
       return rejectWithValue(error.message);
     }
@@ -29,9 +29,9 @@ export const createClub = createAsyncThunk(
 // PUT an existing club
 export const editClub = createAsyncThunk(
   "clubs/editClub",
-  async (club, { rejectWithValue }) => {
+  async ({ club, user }, { rejectWithValue }) => {
     try {
-      return await mockApi.updateClub(club);
+      return await mockApi.updateClub(club, user);
     } catch (error) {
       return rejectWithValue(error.message);
     }
@@ -41,9 +41,9 @@ export const editClub = createAsyncThunk(
 // DELETE a club
 export const removeClub = createAsyncThunk(
   "clubs/removeClub",
-  async (id, { rejectWithValue }) => {
+  async ({ id, user }, { rejectWithValue }) => {
     try {
-      return await mockApi.deleteClub(id);
+      return await mockApi.deleteClub(id, user);
     } catch (error) {
       return rejectWithValue(error.message);
     }
@@ -89,7 +89,7 @@ const clubsSlice = createSlice({
 
       .addCase(editClub.fulfilled, (state, action) => {
         const index = state.clubs.findIndex(
-          (club) => club.id === action.payload.id
+          (club) => String(club.id) === String(action.payload.id)
         );
         if (index !== -1) {
           state.clubs[index] = action.payload;
@@ -102,7 +102,7 @@ const clubsSlice = createSlice({
 
       .addCase(removeClub.fulfilled, (state, action) => {
         state.clubs = state.clubs.filter(
-          (club) => club.id !== action.payload
+          (club) => String(club.id) !== String(action.payload)
         );
         state.error = null;
       })

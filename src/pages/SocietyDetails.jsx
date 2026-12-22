@@ -3,6 +3,8 @@ import { useEffect } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchClubs } from "../features/clubs/clubsSlice";
+import { canManageSociety, isAdmin, isPresident } from "../utils/permissions";
+import societyFallbackImage from "../assets/hero.png";
 
 const societyImages = {
   Technology:
@@ -26,6 +28,7 @@ function SocietyDetails() {
   );
 
   const { events } = useSelector((state) => state.events);
+  const currentUser = useSelector((state) => state.auth.currentUser);
 
   useEffect(() => {
     if (!hasLoaded) {
@@ -57,10 +60,21 @@ function SocietyDetails() {
     );
   }
 
+  const canManage = canManageSociety(currentUser, club.id);
   const image =
     club.image ||
     societyImages[club.category] ||
-    "https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=1200";
+    societyFallbackImage;
+
+  let accessMessage = "You can view this society's information.";
+
+  if (isAdmin(currentUser)) {
+    accessMessage = "Administrator access: You can manage all societies.";
+  } else if (isPresident(currentUser) && canManage) {
+    accessMessage = "President access: You can manage your assigned society.";
+  } else if (isPresident(currentUser)) {
+    accessMessage = "You can view this society, but it is not assigned to you.";
+  }
 
   return (
     <section className="society-details-page">
@@ -68,8 +82,30 @@ function SocietyDetails() {
         ← Back to Societies
       </Link>
 
+      <div className="society-access-notice">
+        <strong>Society Access</strong>
+        <p>{accessMessage}</p>
+      </div>
+
+      {canManage && (
+        <div className="society-management-notice">
+          <strong>Management permission available</strong>
+          <p>
+            You have permission to manage this society.
+            Management actions are available in the relevant admin pages.
+          </p>
+        </div>
+      )}
+
       <div className="society-hero">
-        <img src={image} alt={club.name} />
+        <img
+          src={image}
+          alt={`${club.name} society cover`}
+          onError={(event) => {
+            event.currentTarget.onerror = null;
+            event.currentTarget.src = societyFallbackImage;
+          }}
+        />
 
         <div className="society-hero-overlay">
           <span className="club-category">{club.category}</span>
@@ -124,23 +160,27 @@ function SocietyDetails() {
           <div className="events-grid">
             {societyEvents.map((event) => (
               <article className="event-card" key={event.id}>
-                <div className="event-banner">
-                  <span className="event-emoji">
-                    {event.icon || "✦"}
-                  </span>
-                </div>
+                {event.image ? (
+                  <img
+                    className="event-card-image"
+                    src={event.image}
+                    alt={event.title}
+                  />
+                ) : (
+                  <div className="event-banner">
+                    <span className="event-emoji">
+                      {event.icon || "EVENT"}
+                    </span>
+                  </div>
+                )}
 
                 <div className="event-content">
                   <h3>{event.title}</h3>
                   <p className="event-description">
                     {event.description}
                   </p>
-                  <p className="event-detail">
-                    📅 {event.date}
-                  </p>
-                  <p className="event-detail">
-                    📍 {event.location}
-                  </p>
+                  <p className="event-detail">📅 {event.date}</p>
+                  <p className="event-detail">📍 {event.location}</p>
                 </div>
               </article>
             ))}

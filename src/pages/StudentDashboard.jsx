@@ -1,196 +1,328 @@
-
-import { useEffect } from "react";
-import { Link, Navigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchClubs } from "../features/clubs/clubsSlice";
 import { fetchEvents } from "../features/events/eventsSlice";
+import { mockApi } from "../services/mockApi";
+import societyFallbackImage from "../assets/hero.png";
 
-function StudentDashboard() {
+const societyImages = {
+  Technology:
+    "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=1200",
+  Arts:
+    "https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=1200",
+  Sports:
+    "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?w=1200",
+  Education:
+    "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?w=1200",
+  Literature:
+    "https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=1200",
+};
+
+function SocietyDetails() {
+  const { clubId } = useParams();
   const dispatch = useDispatch();
 
-  const { currentUser, isAuthenticated } = useSelector(
-    (state) => state.auth
+  const { clubs, loading, hasLoaded } = useSelector(
+    (state) => state.clubs
   );
 
-  const clubs = useSelector((state) => state.clubs.clubs);
-  const events = useSelector((state) => state.events.events);
-  const clubsLoaded = useSelector(
-  (state) => state.clubs.hasLoaded
-);
+  const { events } = useSelector((state) => state.events);
 
-const eventsLoaded = useSelector(
-  (state) => state.events.hasLoaded
-);
-  const registrations = useSelector(
-    (state) => state.registrations.registrations
-  );
+  const [announcements, setAnnouncements] = useState([]);
 
- useEffect(() => {
-  if (!clubsLoaded) {
-    dispatch(fetchClubs());
-  }
+  useEffect(() => {
+    if (!hasLoaded) {
+      dispatch(fetchClubs());
+    }
 
-  if (!eventsLoaded) {
     dispatch(fetchEvents());
-  }
-}, [dispatch, clubsLoaded, eventsLoaded]);
-  if (!isAuthenticated) {
-    return <Navigate to="/login" replace />;
-  }
 
-  if (currentUser?.role !== "student") {
-    return <Navigate to="/dashboard" replace />;
-  }
+    async function loadAnnouncements() {
+      try {
+        // Load all announcements so this public society page
+        // can display its own updates regardless of the viewer's role.
+        const data = await mockApi.getAnnouncements();
+        setAnnouncements(data);
+      } catch (error) {
+        console.error("Could not load society announcements:", error);
+      }
+    }
 
-  const today = new Date().toISOString().split("T")[0];
+    loadAnnouncements();
+  }, [dispatch, hasLoaded]);
 
-  const upcomingEvents = events.filter(
-    (event) => event.date >= today
+  const club = clubs.find(
+    (item) => String(item.id) === String(clubId)
   );
 
- const registeredEvents = registrations
-  .filter(
-    (registration) =>
-      registration.studentEmail === currentUser?.email
-  )
-  .map((registration) =>
-    events.find((event) => event.id === registration.eventId)
-  )
-  .filter(Boolean);
+  const societyEvents = events.filter(
+    (event) => String(event.clubId) === String(clubId)
+  );
 
-  const studentName = currentUser.name
-    ? currentUser.name.charAt(0).toUpperCase() +
-      currentUser.name.slice(1)
-    : "Student";
+  const societyAnnouncements = announcements.filter(
+    (announcement) =>
+      String(announcement.clubId) === String(clubId)
+  );
+
+  function formatDate(dateValue) {
+    if (!dateValue) return "Date unavailable";
+
+    const date = new Date(dateValue);
+
+    if (Number.isNaN(date.getTime())) {
+      return dateValue;
+    }
+
+    return date.toLocaleDateString("en-PK", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  }
+
+  if (loading || !hasLoaded) {
+    return <p className="society-message">Loading society...</p>;
+  }
+
+  if (!club) {
+    return (
+      <section className="society-message">
+        <h2>Society not found</h2>
+        <p>This society may have been removed or does not exist.</p>
+        <Link to="/clubs" className="btn-primary">
+          Back to Societies
+        </Link>
+      </section>
+    );
+  }
+
+  const image =
+    club.image ||
+    societyImages[club.category] ||
+    societyFallbackImage;
 
   return (
-    <section className="student-dashboard">
-      <div className="student-welcome">
-        <div>
-          <span className="admin-label">STUDENT PORTAL</span>
-          <h1>Welcome, {studentName}! ✨</h1>
+    <section className="society-details-page">
+      <Link to="/clubs" className="society-back-link">
+        ← Back to Societies
+      </Link>
+
+      <div className="society-hero">
+        <img
+          src={image}
+          alt={`${club.name} society cover`}
+          onError={(event) => {
+            event.currentTarget.onerror = null;
+            event.currentTarget.src = societyFallbackImage;
+          }}
+        />
+
+        <div className="society-hero-overlay">
+          <span className="club-category">{club.category}</span>
+          <h1>{club.name}</h1>
+          <p>{club.description}</p>
+
+          <div className="society-hero-stats">
+            <span>👥 {club.members || 0} Members</span>
+            <span>✦ Active Society</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="society-details-grid">
+        <div className="society-info-panel">
+          <span className="admin-label">ABOUT THE SOCIETY</span>
+          <h2>Welcome to {club.name}</h2>
+          <p>{club.description}</p>
           <p>
-            Your campus journey starts here. Explore societies,
-            discover events, and make new connections.
+            Join this campus community to meet students, participate
+            in activities, develop your skills and take part in
+            exciting university events.
           </p>
-          <span className="student-email">
-            {currentUser.email}
-          </span>
         </div>
 
-        <div className="student-welcome-icon">🎓</div>
-      </div>
-
-      <div className="student-stats">
-        <div className="student-stat-card">
-          <span>🏛️</span>
-          <h2>{clubs.length}</h2>
-          <p>Available Societies</p>
-        </div>
-
-        <div className="student-stat-card">
-          <span>🎉</span>
-          <h2>{upcomingEvents.length}</h2>
-          <p>Upcoming Events</p>
-        </div>
-
-        <div className="student-stat-card">
-          <span>🎟️</span>
-          <h2>{registeredEvents.length}</h2>
-          <p>My Registrations</p>
+        <div className="society-info-panel">
+          <span className="admin-label">SOCIETY INFORMATION</span>
+          <h2>At a Glance</h2>
+          <p><strong>Category:</strong> {club.category}</p>
+          <p><strong>Members:</strong> {club.members || 0}</p>
+          <p><strong>Status:</strong> Active</p>
         </div>
       </div>
 
-      <div className="student-quick-links">
-        <Link to="/clubs" className="student-quick-card">
-          <span>🏛️</span>
+      {/* SOCIETY EVENTS */}
+      <div className="society-events-section">
+        <div className="featured-heading">
           <div>
-            <h3>Explore Societies</h3>
-            <p>Find a community that matches your interests.</p>
+            <span className="admin-label">WHAT'S HAPPENING</span>
+            <h2>Society Events</h2>
           </div>
-          <strong>→</strong>
-        </Link>
 
-        <Link to="/events" className="student-quick-card">
-          <span>🎉</span>
-          <div>
-            <h3>Browse Events</h3>
-            <p>Discover exciting activities around campus.</p>
-          </div>
-          <strong>→</strong>
-        </Link>
-      </div>
-
-      <div className="student-section">
-        <div className="student-section-heading">
-          <div>
-            <h2>Upcoming Campus Events</h2>
-            <p>See what's happening around your campus.</p>
-          </div>
-          <Link to="/events">View All →</Link>
+          <Link to="/events" className="view-all">
+            All Events →
+          </Link>
         </div>
 
-        {upcomingEvents.length === 0 ? (
-          <p className="student-empty">
-            No upcoming events available right now.
+        {societyEvents.length === 0 ? (
+          <p className="society-message">
+            No events have been added by this society yet.
           </p>
         ) : (
-          <div className="student-event-list">
-            {upcomingEvents.slice(0, 3).map((event) => (
-              <div className="student-event-item" key={event.id}>
-                <span className="student-event-icon">
-                  {event.icon || "✦"}
-                </span>
-                <div>
-                  <h3>{event.title}</h3>
-                  <p>
-                    {event.date} · {event.time} · {event.location}
-                  </p>
-                </div>
-                <span className="student-event-tag">
-                  {event.category}
-                </span>
-              </div>
-            ))}
+          <div className="events-grid">
+            {societyEvents.map((event) => {
+              const relatedAnnouncements = societyAnnouncements.filter(
+                (announcement) =>
+                  String(announcement.eventId) === String(event.id)
+              );
+
+              return (
+                <article
+                  className="event-card"
+                  key={event.id}
+                  id={`society-event-${event.id}`}
+                >
+                  {event.image ? (
+                    <img
+                      className="event-card-image"
+                      src={event.image}
+                      alt={event.title}
+                    />
+                  ) : (
+                    <div className="event-banner">
+                      <span className="event-emoji">
+                        {event.icon || "EVENT"}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="event-content">
+                    <h3>{event.title}</h3>
+
+                    <p className="event-description">
+                      {event.description}
+                    </p>
+
+                    <p className="event-detail">
+                      📅 {event.date || "Date to be announced"}
+                    </p>
+
+                    <p className="event-detail">
+                      📍 {event.location || "Location to be announced"}
+                    </p>
+
+                    {relatedAnnouncements.length > 0 && (
+                      <div className="event-related-announcements">
+                        <span>RELATED ANNOUNCEMENTS</span>
+
+                        {relatedAnnouncements.map((announcement) => (
+                          <a
+                            key={announcement.id}
+                            href={`#society-announcement-${announcement.id}`}
+                          >
+                            {announcement.title} →
+                          </a>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </div>
 
-      <div className="student-section">
-        <div className="student-section-heading">
+      {/* SOCIETY ANNOUNCEMENTS */}
+      <div className="society-announcements-section">
+        <div className="featured-heading">
           <div>
-            <h2>My Registered Events</h2>
-            <p>Keep track of the events you've joined.</p>
+            <span className="admin-label">STAY CONNECTED</span>
+            <h2>Society Announcements</h2>
+            <p>
+              The latest notices and updates from {club.name}.
+            </p>
           </div>
-          <Link to="/events">Explore Events →</Link>
+
+          <Link
+            to={`/announcements?clubId=${club.id}`}
+            className="view-all"
+          >
+            All Announcements →
+          </Link>
         </div>
 
-        {registeredEvents.length === 0 ? (
-          <p className="student-empty">
-            You haven't registered for any events yet.
-            Explore campus events to get started!
-          </p>
+        {societyAnnouncements.length === 0 ? (
+          <div className="society-announcements-empty">
+            <h3>No announcements yet</h3>
+            <p>
+              New society updates will appear here when they are published.
+            </p>
+          </div>
         ) : (
-          <div className="student-event-list">
-            {registeredEvents.map((event) => (
-              <div className="student-event-item" key={event.id}>
-                <span className="student-event-icon">
-                  {event.icon || "✦"}
-                </span>
-                <div>
-                  <h3>{event.title}</h3>
-                  <p>{event.date} · {event.location}</p>
-                </div>
-                <span className="student-event-tag">
-                  Registered
-                </span>
-              </div>
-            ))}
+          <div className="society-announcements-list">
+            {societyAnnouncements.map((announcement) => {
+              const linkedEvent = societyEvents.find(
+                (event) =>
+                  String(event.id) === String(announcement.eventId)
+              );
+
+              return (
+                <article
+                  className="society-announcement-card"
+                  key={announcement.id}
+                  id={`society-announcement-${announcement.id}`}
+                >
+                  <div className="society-announcement-top">
+                    <span className="announcement-society-tag">
+                      {club.name}
+                    </span>
+
+                    <span className="announcement-date">
+                      {formatDate(announcement.createdAt)}
+                    </span>
+                  </div>
+
+                  <h3>{announcement.title}</h3>
+
+                  <p>{announcement.message}</p>
+
+                  {linkedEvent && (
+                    <div className="society-announcement-event">
+                      <span>CONNECTED EVENT</span>
+                      <strong>{linkedEvent.title}</strong>
+
+                      <small>
+                        {linkedEvent.date || "Date to be announced"}
+                        {linkedEvent.location
+                          ? ` · ${linkedEvent.location}`
+                          : ""}
+                      </small>
+
+                      <a href={`#society-event-${linkedEvent.id}`}>
+                        Go to event →
+                      </a>
+                    </div>
+                  )}
+
+                  <div className="society-announcement-author">
+                    Published by {announcement.author || "Society Team"}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
+
+        <Link
+          to={`/announcements?clubId=${club.id}`}
+          className="btn-primary society-all-announcements"
+        >
+          View All Announcements
+        </Link>
       </div>
     </section>
   );
 }
 
-export default StudentDashboard;
+export default SocietyDetails;

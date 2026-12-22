@@ -2,27 +2,30 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { mockApi } from "../../services/mockApi";
 
-// Load registrations from the fake API
+// Load registrations according to the logged-in user's role.
 export const fetchRegistrations = createAsyncThunk(
   "registrations/fetchRegistrations",
-  async () => {
-    return await mockApi.getRegistrations();
+  async (_, { getState }) => {
+    const user = getState().auth.currentUser;
+    return await mockApi.getRegistrations(user);
   }
 );
 
-// Register for an event
+// Register the logged-in student for an event.
 export const createRegistrationAsync = createAsyncThunk(
   "registrations/createRegistration",
-  async (registration) => {
-    return await mockApi.createRegistration(registration);
+  async (registration, { getState }) => {
+    const user = getState().auth.currentUser;
+    return await mockApi.createRegistration(registration, user);
   }
 );
 
-// Cancel an event registration
+// Cancel the logged-in student's own registration.
 export const deleteRegistrationAsync = createAsyncThunk(
   "registrations/deleteRegistration",
-  async (id) => {
-    return await mockApi.deleteRegistration(id);
+  async (id, { getState }) => {
+    const user = getState().auth.currentUser;
+    return await mockApi.deleteRegistration(id, user);
   }
 );
 

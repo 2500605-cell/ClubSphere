@@ -146,10 +146,24 @@ export const mockApi = {
     return students;
   },
 
-  getRegistrations: async () => {
+  // REGISTRATION ACCESS
+
+  getRegistrations: async (user) => {
     await delay(500);
     simulateFailure();
-    return registrations;
+
+    if (user?.role === "admin") {
+      return registrations;
+    }
+
+    if (user?.role === "student" && user.email) {
+      return registrations.filter(
+        (item) =>
+          item.studentEmail?.toLowerCase() === user.email.toLowerCase()
+      );
+    }
+
+    return [];
   },
 
   getActivities: async () => {
@@ -157,45 +171,77 @@ export const mockApi = {
     return loadSavedData("clubsphere_activities", []);
   },
 
-  createRegistration: async (registration) => {
+  createRegistration: async (registration, user) => {
     await delay(500);
     simulateFailure();
+
+    if (user?.role !== "student" || !user.email) {
+      throw new Error("Only logged-in students can register for events.");
+    }
+
+    if (
+      registration.studentEmail?.toLowerCase() !== user.email.toLowerCase()
+    ) {
+      throw new Error("You can only register using your own student account.");
+    }
+
+    const event = events.find(
+      (item) => String(item.id) === String(registration.eventId)
+    );
+
+    if (!event) {
+      throw new Error("Event not found.");
+    }
 
     const duplicate = registrations.some(
       (item) =>
         String(item.eventId) === String(registration.eventId) &&
-        item.studentEmail?.toLowerCase() === registration.studentEmail?.toLowerCase()
+        item.studentEmail?.toLowerCase() === user.email.toLowerCase()
     );
 
     if (duplicate) {
       throw new Error("You are already registered for this event.");
     }
 
-    registrations = [...registrations, registration];
-    saveData("clubsphere_registrations", registrations);
+    const newRegistration = {
+      ...registration,
+      studentEmail: user.email,
+    };
 
-    const event = events.find(
-      (item) => String(item.id) === String(registration.eventId)
-    );
+    registrations = [...registrations, newRegistration];
+    saveData("clubsphere_registrations", registrations);
 
     recordActivity(
       "Event Registration",
-      `${registration.studentEmail} registered for ${event?.title || "an event"}.`,
+      `${user.email} registered for ${event.title}.`,
       "registration"
     );
 
-    return registration;
+    return newRegistration;
   },
 
-  deleteRegistration: async (id) => {
+  deleteRegistration: async (id, user) => {
     await delay(500);
     simulateFailure();
+
+    if (!user || !["admin", "student"].includes(user.role)) {
+      throw new Error("You are not allowed to cancel registrations.");
+    }
 
     const registration = registrations.find(
       (item) => String(item.id) === String(id)
     );
 
-    if (!registration) throw new Error("Registration not found.");
+    if (!registration) {
+      throw new Error("Registration not found.");
+    }
+
+    if (
+      user.role === "student" &&
+      registration.studentEmail?.toLowerCase() !== user.email?.toLowerCase()
+    ) {
+      throw new Error("You can only cancel your own registration.");
+    }
 
     registrations = registrations.filter(
       (item) => String(item.id) !== String(id)
@@ -212,11 +258,18 @@ export const mockApi = {
     return id;
   },
 
-  createClub: async (club) => {
+  // SOCIETY MANAGEMENT
+
+  createClub: async (club, user) => {
     await delay(500);
     simulateFailure();
+    requireAdmin(user);
 
-    const newClub = { ...club, id: club.id || Date.now() };
+    const newClub = {
+      ...club,
+      id: club.id || Date.now(),
+    };
+
     clubs = [...clubs, newClub];
     saveData("clubsphere_clubs", clubs);
 
@@ -224,30 +277,45 @@ export const mockApi = {
     return newClub;
   },
 
-  updateClub: async (updatedClub) => {
+  updateClub: async (updatedClub, user) => {
     await delay(500);
     simulateFailure();
 
-    if (!clubs.some((club) => String(club.id) === String(updatedClub.id))) {
-      throw new Error("Society not found.");
+    const existing = clubs.find(
+      (club) => String(club.id) === String(updatedClub.id)
+    );
+
+    if (!existing) throw new Error("Society not found.");
+
+    if (!canManageSociety(user, existing.id)) {
+      throw new Error("You are not allowed to manage this society.");
     }
 
+    const saved = {
+      ...existing,
+      ...updatedClub,
+      id: existing.id,
+    };
+
     clubs = clubs.map((club) =>
-      String(club.id) === String(updatedClub.id) ? updatedClub : club
+      String(club.id) === String(saved.id) ? saved : club
     );
 
     saveData("clubsphere_clubs", clubs);
-    recordActivity("Society Updated", `Updated society: ${updatedClub.name}.`, "club");
 
-    return updatedClub;
+    recordActivity("Society Updated", `Updated society: ${saved.name}.`, "club");
+    return saved;
   },
 
-  deleteClub: async (id) => {
+  deleteClub: async (id, user) => {
     await delay(500);
     simulateFailure();
 
     const club = clubs.find((item) => String(item.id) === String(id));
+
     if (!club) throw new Error("Society not found.");
+
+    requireAdmin(user);
 
     clubs = clubs.filter((item) => String(item.id) !== String(id));
     saveData("clubsphere_clubs", clubs);
@@ -256,11 +324,13 @@ export const mockApi = {
     return id;
   },
 
+  // EVENT MANAGEMENT
+
   createEvent: async (event, user) => {
     await delay(500);
     simulateFailure();
 
-    if (user && !canManageSociety(user, event.clubId)) {
+    if (!canManageSociety(user, event.clubId)) {
       throw new Error("You cannot create events for this society.");
     }
 
@@ -282,18 +352,24 @@ export const mockApi = {
 
     if (!existing) throw new Error("Event not found.");
 
-    if (user && !canManageSociety(user, existing.clubId)) {
+    if (!canManageSociety(user, existing.clubId)) {
       throw new Error("You cannot edit this event.");
     }
 
+    const saved = {
+      ...existing,
+      ...updatedEvent,
+      clubId: existing.clubId,
+    };
+
     events = events.map((item) =>
-      String(item.id) === String(updatedEvent.id) ? updatedEvent : item
+      String(item.id) === String(saved.id) ? saved : item
     );
 
     saveData("clubsphere_events", events);
-    recordActivity("Event Updated", `Updated event: ${updatedEvent.title}.`, "event");
+    recordActivity("Event Updated", `Updated event: ${saved.title}.`, "event");
 
-    return updatedEvent;
+    return saved;
   },
 
   deleteEvent: async (id, user) => {
@@ -303,7 +379,7 @@ export const mockApi = {
     const event = events.find((item) => String(item.id) === String(id));
     if (!event) throw new Error("Event not found.");
 
-    if (user && !canManageSociety(user, event.clubId)) {
+    if (!canManageSociety(user, event.clubId)) {
       throw new Error("You cannot delete this event.");
     }
 
@@ -313,6 +389,8 @@ export const mockApi = {
     recordActivity("Event Deleted", `Deleted event: ${event.title}.`, "event");
     return id;
   },
+
+  // ANNOUNCEMENTS
 
   getAnnouncements: async (user) => {
     await delay(300);
@@ -355,6 +433,7 @@ export const mockApi = {
     );
 
     if (!existing) throw new Error("Announcement not found.");
+
     if (!canManageSociety(user, existing.clubId)) {
       throw new Error("You cannot edit this announcement.");
     }
@@ -382,6 +461,7 @@ export const mockApi = {
     );
 
     if (!existing) throw new Error("Announcement not found.");
+
     if (!canManageSociety(user, existing.clubId)) {
       throw new Error("You cannot delete this announcement.");
     }
@@ -391,10 +471,12 @@ export const mockApi = {
     );
 
     saveData("clubsphere_announcements", announcements);
-    recordActivity("Announcement Deleted", `Deleted announcement ID: ${id}`, "announcement");
 
+    recordActivity("Announcement Deleted", `Deleted announcement ID: ${id}`, "announcement");
     return id;
   },
+
+  // PRESIDENT MANAGEMENT
 
   authenticatePresident: async (email, password) => {
     await delay(300);
