@@ -10,12 +10,12 @@ import {
 function FeaturedEvents() {
   const dispatch = useDispatch();
 
-  const { events, loading, error } = useSelector(
+  const { events = [], loading, error } = useSelector(
     (state) => state.events
   );
 
   const registrations = useSelector(
-    (state) => state.registrations.registrations
+    (state) => state.registrations.registrations || []
   );
 
   const [search, setSearch] = useState("");
@@ -27,12 +27,17 @@ function FeaturedEvents() {
 
   const categories = [
     "All",
-    ...new Set(events.map((event) => event.category)),
+    ...new Set(events.map((event) => event.category).filter(Boolean)),
   ];
 
   const filteredEvents = events.filter((event) => {
+    const title = (event.title || "").toLowerCase();
+    const description = (event.description || "").toLowerCase();
+    const searchTerm = search.toLowerCase();
+
     const matchesSearch =
-      event.title.toLowerCase().includes(search.toLowerCase());
+      title.includes(searchTerm) ||
+      description.includes(searchTerm);
 
     const matchesCategory =
       category === "All" || event.category === category;
@@ -58,50 +63,73 @@ function FeaturedEvents() {
     }
   };
 
+  const formatDate = (date) => {
+    if (!date) return "Date to be announced";
+
+    const parsedDate = new Date(`${date}T00:00:00`);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      return date;
+    }
+
+    return parsedDate.toLocaleDateString("en-US", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  };
+
   return (
     <section className="events-section" id="upcoming-events">
-
       <div className="events-heading">
         <div>
           <span className="section-label">
-            WHAT'S HAPPENING ON CAMPUS?
+            CAMPUS LIFE
           </span>
 
           <h2>
-            Upcoming <span className="gradient-text">Events</span>
+            Discover Campus <span className="gradient-text">Events</span>
           </h2>
 
           <p>
-            Find exciting activities and reserve your place.
+            Explore upcoming activities, meet new people, and be part
+            of the university experience.
           </p>
+        </div>
+
+        <div className="events-heading-count">
+          <strong>{filteredEvents.length}</strong>
+          <span>Events to explore</span>
         </div>
       </div>
 
-      <div className="event-search">
-        <span>⌕</span>
+      <div className="events-toolbar">
+        <div className="event-search">
+          <span className="search-symbol">⌕</span>
+          <input
+            type="text"
+            placeholder="Search events by name or description..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </div>
 
-        <input
-          type="text"
-          placeholder="Search upcoming events..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
-
-      <div className="event-filters">
-        {categories.map((item) => (
-          <button
-            key={item}
-            className={
-              category === item
-                ? "category-btn selected"
-                : "category-btn"
-            }
-            onClick={() => setCategory(item)}
-          >
-            {item}
-          </button>
-        ))}
+        <div className="event-filters">
+          {categories.map((item) => (
+            <button
+              key={item}
+              type="button"
+              className={
+                category === item
+                  ? "category-btn selected"
+                  : "category-btn"
+              }
+              onClick={() => setCategory(item)}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
       </div>
 
       {loading && (
@@ -131,48 +159,67 @@ function FeaturedEvents() {
               (registration) => registration.eventId === event.id
             );
 
+            const eventImage =
+              event.image ||
+              event.imageUrl ||
+              event.imageData ||
+              event.bannerImage;
+
             return (
               <article className="event-card" key={event.id}>
-
                 <div className="event-banner">
-                  <span className="event-emoji">{event.icon}</span>
-                  <span className="event-category">
-                    {event.category}
-                  </span>
+                  {eventImage ? (
+                    <img
+                      src={eventImage}
+                      alt={event.title || "Campus event"}
+                      className="event-cover-image"
+                    />
+                  ) : (
+                    <div className="event-image-placeholder">
+                      <span>EVENT</span>
+                    </div>
+                  )}
+
+                  {event.category && (
+                    <span className="event-category">
+                      {event.category}
+                    </span>
+                  )}
                 </div>
 
                 <div className="event-content">
                   <h3>{event.title}</h3>
 
                   <p className="event-description">
-                    {event.description}
+                    {event.description || "More event details coming soon."}
                   </p>
 
-                  <div className="event-detail">
-                    <span>📅</span>
-                    {new Date(
-                      `${event.date}T00:00:00`
-                    ).toLocaleDateString("en-US", {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
-                    })}
-                  </div>
+                  <div className="event-information">
+                    <div className="event-detail">
+                      <span className="event-detail-label">DATE</span>
+                      <span>{formatDate(event.date)}</span>
+                    </div>
 
-                  <div className="event-detail">
-                    <span>◷</span>
-                    {event.time}
-                  </div>
+                    <div className="event-detail">
+                      <span className="event-detail-label">TIME</span>
+                      <span>{event.time || "To be announced"}</span>
+                    </div>
 
-                  <div className="event-detail">
-                    <span>⌖</span>
-                    {event.location}
+                    <div className="event-detail">
+                      <span className="event-detail-label">LOCATION</span>
+                      <span>{event.location || "To be announced"}</span>
+                    </div>
                   </div>
 
                   <div className="event-footer">
-                    <span>{event.seats} seats available</span>
+                    <span className="event-seats">
+                      {event.seats != null
+                        ? `${event.seats} seats available`
+                        : "Join this event"}
+                    </span>
 
                     <button
+                      type="button"
                       className={
                         isRegistered
                           ? "register-btn registered"
@@ -180,13 +227,10 @@ function FeaturedEvents() {
                       }
                       onClick={() => handleRegistration(event)}
                     >
-                      {isRegistered
-                        ? "✓ Registered"
-                        : "Register Now"}
+                      {isRegistered ? "Registered" : "Register Now"}
                     </button>
                   </div>
                 </div>
-
               </article>
             );
           })}
@@ -195,10 +239,10 @@ function FeaturedEvents() {
 
       {!loading && !error && filteredEvents.length === 0 && (
         <div className="club-message">
-          No events found. Try another search.
+          <h3>No events found</h3>
+          <p>Try a different search term or category.</p>
         </div>
       )}
-
     </section>
   );
 }

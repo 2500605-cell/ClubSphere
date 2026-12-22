@@ -1,3 +1,4 @@
+
 import FeaturedEvents from "../components/FeaturedEvents";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -25,8 +26,9 @@ function Home() {
   ];
 
   const filteredClubs = clubs.filter((club) => {
-    const matchesSearch =
-      club.name.toLowerCase().includes(search.toLowerCase());
+    const matchesSearch = club.name
+      .toLowerCase()
+      .includes(search.toLowerCase());
 
     const matchesCategory =
       category === "All" || club.category === category;
@@ -45,11 +47,33 @@ function Home() {
   return (
     <div className="home-page">
 
-      {/* HERO SECTION */}
-      <section className="hero-section">
-        <div className="hero-content">
+      {/* AIR UNIVERSITY HERO */}
+      <section
+        className="hero-section"
+        style={{
+          position: "relative",
+          overflow: "hidden",
+          backgroundImage: `
+            linear-gradient(
+              90deg,
+              rgba(15, 20, 35, 0.92),
+              rgba(15, 20, 35, 0.72),
+              rgba(15, 20, 35, 0.45)
+            ),
+            url("/air-university.jpg")
+          `,
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+          minHeight: "550px",
+        }}
+      >
+        <div
+          className="hero-content"
+          style={{ position: "relative", zIndex: 2 }}
+        >
           <span className="hero-tag">
-            ✦ YOUR CAMPUS. YOUR COMMUNITY.
+            YOUR CAMPUS. YOUR COMMUNITY.
           </span>
 
           <h1>
@@ -68,7 +92,7 @@ function Home() {
 
           <div className="hero-buttons">
             <Link to="/clubs" className="btn-primary">
-              Explore Clubs ↗
+              Explore Clubs
             </Link>
 
             <Link to="/events" className="btn-secondary">
@@ -82,14 +106,11 @@ function Home() {
           </div>
         </div>
 
-        <div className="hero-visual">
-          <div className="neon-orbit orbit-one"></div>
-          <div className="neon-orbit orbit-two"></div>
-
+        <div
+          className="hero-visual"
+          style={{ position: "relative", zIndex: 2 }}
+        >
           <div className="hero-glass-card">
-            <div className="floating-symbol">✦</div>
-            <div className="hero-card-icon">◈</div>
-
             <h3>Find Your Circle</h3>
 
             <p>
@@ -104,7 +125,7 @@ function Home() {
 
             <div className="card-bottom">
               <span>CLUBSPHERE COMMUNITY</span>
-              <span className="cyan-text">● ACTIVE</span>
+              <span className="cyan-text">ACTIVE</span>
             </div>
           </div>
         </div>
@@ -139,7 +160,6 @@ function Home() {
 
       {/* FEATURED CLUBS */}
       <section className="featured-section" id="featured-clubs">
-
         <div className="featured-heading">
           <div>
             <span className="section-label">
@@ -219,7 +239,6 @@ function Home() {
 
               return (
                 <div className="club-card" key={club.id}>
-
                   <div className="club-card-top">
                     <span className="club-icon">
                       {club.icon}
@@ -236,7 +255,7 @@ function Home() {
 
                   <div className="club-card-footer">
                     <span>
-                      👥 {club.members} Members
+                      {club.members} Members
                     </span>
 
                     <button
@@ -247,10 +266,9 @@ function Home() {
                       }
                       onClick={() => handleJoin(club.id)}
                     >
-                      {isJoined ? "✓ Joined" : "+ Join Club"}
+                      {isJoined ? "Joined" : "Join Club"}
                     </button>
                   </div>
-
                 </div>
               );
             })}
@@ -262,9 +280,11 @@ function Home() {
             <p>No clubs found. Try another search or category.</p>
           </div>
         )}
-
       </section>
-<FeaturedEvents />
+
+      {/* FEATURED EVENTS */}
+      <FeaturedEvents />
+
       {/* INTRODUCTION */}
       <section className="intro-section">
         <span className="section-label">

@@ -15,37 +15,51 @@ function PresidentDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const isPresident =
-    isAuthenticated && currentUser?.role === "president";
-
   useEffect(() => {
-    if (!isPresident) return;
+    if (!currentUser || currentUser.role !== "president") {
+      setLoading(false);
+      return;
+    }
 
-    async function loadPresidentSociety() {
+    let active = true;
+
+    const loadDashboard = async () => {
       try {
-        const assignments = await mockApi.getPresidentAssignments();
+        setLoading(true);
+        setError("");
 
-        const myAssignment = assignments.find(
+        const assignments = await mockApi.getPresidentAssignments(
+          currentUser
+        );
+
+        if (!active) return;
+
+        const mine = assignments.find(
           (item) =>
             item.email?.toLowerCase() ===
             currentUser.email?.toLowerCase()
         );
 
-        if (!myAssignment) {
+        if (!mine) {
           setError("No society has been assigned to your account.");
-          return;
+        } else {
+          setAssignment(mine);
         }
-
-        setAssignment(myAssignment);
       } catch (err) {
-        setError(err.message || "Could not load your society.");
+        if (active) {
+          setError(err.message || "Could not load your dashboard.");
+        }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
-    }
+    };
 
-    loadPresidentSociety();
-  }, [isPresident, currentUser?.email]);
+    loadDashboard();
+
+    return () => {
+      active = false;
+    };
+  }, [currentUser]);
 
   if (!isAuthenticated || !currentUser) {
     return <Navigate to="/login" replace />;
@@ -78,12 +92,10 @@ function PresidentDashboard() {
     (club) => String(club.id) === String(assignment.clubId)
   );
 
-  const societyId = assignment.clubId;
-
   return (
     <section className="presidents-page">
       <div className="profile-heading">
-        <span className="admin-label">SOCIETY PRESIDENT</span>
+        <span className="admin-label">PRESIDENT PORTAL</span>
         <h1>Welcome, {currentUser.name || "President"}!</h1>
         <p>
           Manage your assigned society and keep its members informed.
@@ -91,25 +103,21 @@ function PresidentDashboard() {
       </div>
 
       <article className="president-card">
-        <div>
-          <h2>{assignedClub?.name || "Your Assigned Society"}</h2>
-          <p>{currentUser.email}</p>
-          <p>
-            Society ID: {societyId}
-          </p>
-        </div>
+        <span className="admin-label">YOUR ASSIGNED SOCIETY</span>
+        <h2>{assignedClub?.name || "Your Assigned Society"}</h2>
+        <p>{currentUser.email}</p>
       </article>
 
       <div className="president-dashboard-actions">
         <Link
-          to={`/societies/${societyId}`}
+          to={`/societies/${assignment.clubId}`}
           className="btn-primary"
         >
           View My Society
         </Link>
 
         <Link
-          to={`/announcements?clubId=${societyId}`}
+          to={`/announcements?clubId=${assignment.clubId}`}
           className="btn-primary"
         >
           Manage My Announcements
@@ -117,12 +125,12 @@ function PresidentDashboard() {
       </div>
 
       <div className="president-dashboard-note">
-        <h3>Your permissions</h3>
+        <h3>Your Permissions</h3>
         <ul>
           <li>Manage announcements for your assigned society.</li>
-          <li>View your society's information and events.</li>
+          <li>View your society information and events.</li>
           <li>You cannot manage another society.</li>
-          <li>You cannot access the main admin dashboard.</li>
+          <li>You cannot access Admin-only pages.</li>
         </ul>
       </div>
     </section>

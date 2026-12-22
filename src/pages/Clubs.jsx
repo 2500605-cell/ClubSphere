@@ -1,8 +1,7 @@
 
 import { useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
-<<<<<<< HEAD
 import { Link } from "react-router-dom";
+import { useDispatch, useSelector } from "react-redux";
 import { fetchClubs } from "../features/clubs/clubsSlice";
 
 const societyImages = {
@@ -30,25 +29,6 @@ function Clubs() {
       dispatch(fetchClubs());
     }
   }, [dispatch, hasLoaded]);
-=======
-import { fetchClubs } from "../features/clubs/clubsSlice";
-
-function Clubs() {
-  const dispatch = useDispatch();
-
-  const { clubs, loading, error } = useSelector(
-    (state) => state.clubs
-  );
-  const hasLoaded = useSelector(
-  (state) => state.clubs.hasLoaded
-);
-
- useEffect(() => {
-  if (!hasLoaded) {
-    dispatch(fetchClubs());
-  }
-}, [dispatch, hasLoaded]);
->>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
 
   return (
     <section className="clubs-page">
@@ -67,7 +47,7 @@ function Clubs() {
 
       {error && (
         <div className="clubs-message">
-          <p>{error}</p>
+          <p>{typeof error === "string" ? error : error.message}</p>
           <button onClick={() => dispatch(fetchClubs())}>
             Try Again
           </button>
@@ -80,66 +60,60 @@ function Clubs() {
         </p>
       )}
 
-      <div className="clubs-grid">
-        {clubs.map((club) => (
-<<<<<<< HEAD
-          <article className="club-card society-image-card" key={club.id}>
-            <Link
-              to={`/societies/${club.id}`}
-              className="society-image-link"
+      {!loading && !error && (
+        <div className="clubs-grid">
+          {clubs.map((club) => (
+            <article
+              className="club-card society-image-card"
+              key={club.id}
             >
-              <img
-                className="society-card-image"
-                src={
-                  club.image ||
-                  societyImages[club.category] ||
-                  "https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=900"
-                }
-                alt={`${club.name} society`}
-              />
-            </Link>
-
-=======
-          <article className="club-card" key={club.id}>
->>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
-            <div className="club-card-top">
-              <span className="club-icon">
-                {club.icon || "✦"}
-              </span>
-<<<<<<< HEAD
-
-=======
->>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
-              <span className="club-category">
-                {club.category}
-              </span>
-            </div>
-
-            <h2>{club.name}</h2>
-
-            <p className="club-description">
-              {club.description}
-            </p>
-
-            <div className="club-card-footer">
-              <span>
-                <strong>{club.members || 0}</strong> Members
-              </span>
-<<<<<<< HEAD
-
               <Link
                 to={`/societies/${club.id}`}
-                className="join-btn"
+                className="society-image-link"
               >
-                Explore Society
+                <img
+                  className="society-card-image"
+                  src={
+                    club.image ||
+                    societyImages[club.category] ||
+                    "https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=900"
+                  }
+                  alt={`${club.name} society`}
+                />
               </Link>
-=======
-              <span className="club-status">Active Society</span>
->>>>>>> a1cb751e85392873cae00c2f97b3d14c7bbc8683
-            </div>
-          </article>
-        ))}
-      </div>
+
+              <div className="club-card-top">
+                <span className="club-icon">
+                  {club.icon || "✦"}
+                </span>
+
+                <span className="club-category">
+                  {club.category}
+                </span>
+              </div>
+
+              <h2>{club.name}</h2>
+
+              <p className="club-description">
+                {club.description}
+              </p>
+
+              <div className="club-card-footer">
+                <span>
+                  <strong>{club.members || 0}</strong> Members
+                </span>
+
+                <Link
+                  to={`/societies/${club.id}`}
+                  className="join-btn"
+                >
+                  Explore Society
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

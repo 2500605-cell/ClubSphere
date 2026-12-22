@@ -16,16 +16,70 @@ import {
   removeEventAsync,
 } from "../features/events/eventsSlice";
 
+// Compress images before saving them in localStorage.
+const compressEventImage = (file) => {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith("image/")) {
+      reject(new Error("Please select a valid image."));
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      reject(new Error("Please choose an image smaller than 10 MB."));
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = (event) => {
+      const image = new Image();
+
+      image.onload = () => {
+        const maxSize = 1200;
+        const scale = Math.min(
+          1,
+          maxSize / Math.max(image.width, image.height)
+        );
+
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(image.width * scale);
+        canvas.height = Math.round(image.height * scale);
+
+        const context = canvas.getContext("2d");
+
+        if (!context) {
+          reject(new Error("Could not process this image."));
+          return;
+        }
+
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+        resolve(canvas.toDataURL("image/jpeg", 0.75));
+      };
+
+      image.onerror = () => reject(new Error("Could not read this image."));
+      image.src = event.target.result;
+    };
+
+    reader.onerror = () => reject(new Error("Image upload failed."));
+    reader.readAsDataURL(file);
+  });
+};
+
 function Dashboard() {
   const dispatch = useDispatch();
-const registrationsLoaded = useSelector(
-  (state) => state.registrations.hasLoaded
-);
+
+  const registrationsLoaded = useSelector(
+    (state) => state.registrations.hasLoaded
+  );
+
   const clubs = useSelector((state) => state.clubs.clubs);
   const events = useSelector((state) => state.events.events);
+
   const registrations = useSelector(
     (state) => state.registrations.registrations
   );
+
   const admin = useSelector((state) => state.auth.currentUser);
 
   const clubsLoaded = useSelector((state) => state.clubs.hasLoaded);
@@ -40,7 +94,6 @@ const registrationsLoaded = useSelector(
     name: "",
     category: "Technology",
     description: "",
-    icon: "🌟",
     members: 0,
   });
 
@@ -52,7 +105,7 @@ const registrationsLoaded = useSelector(
     time: "",
     location: "",
     description: "",
-    icon: "🎉",
+    image: "",
     seats: 50,
   });
 
@@ -64,41 +117,43 @@ const registrationsLoaded = useSelector(
     if (!eventsLoaded) {
       dispatch(fetchEvents());
     }
+
     if (!registrationsLoaded) {
-  dispatch(fetchRegistrations());
-}
+      dispatch(fetchRegistrations());
+    }
   }, [dispatch, clubsLoaded, eventsLoaded, registrationsLoaded]);
-const categoryStats = events.reduce((stats, event) => {
-  const category = event.category || "Other";
-  stats[category] = (stats[category] || 0) + 1;
-  return stats;
-}, {});
 
-const popularEvents = events
-  .map((event) => ({
-    ...event,
-    registrationCount: registrations.filter(
-      (registration) => registration.eventId === event.id
-    ).length,
-  }))
-  .sort((a, b) => b.registrationCount - a.registrationCount);
+  const categoryStats = events.reduce((stats, event) => {
+    const category = event.category || "Other";
+    stats[category] = (stats[category] || 0) + 1;
+    return stats;
+  }, {});
 
-const totalSeats = events.reduce(
-  (total, event) => total + Number(event.seats || 0),
-  0
-);
+  const popularEvents = events
+    .map((event) => ({
+      ...event,
+      registrationCount: registrations.filter(
+        (registration) => registration.eventId === event.id
+      ).length,
+    }))
+    .sort((a, b) => b.registrationCount - a.registrationCount);
 
-const totalMembers = clubs.reduce(
-  (total, club) => total + Number(club.members || 0),
-  0
-);
+  const totalSeats = events.reduce(
+    (total, event) => total + Number(event.seats || 0),
+    0
+  );
+
+  const totalMembers = clubs.reduce(
+    (total, club) => total + Number(club.members || 0),
+    0
+  );
+
   // Reset Society Form
   const resetClubForm = () => {
     setClubForm({
       name: "",
       category: "Technology",
       description: "",
-      icon: "🌟",
       members: 0,
     });
 
@@ -115,7 +170,7 @@ const totalMembers = clubs.reduce(
       time: "",
       location: "",
       description: "",
-      icon: "🎉",
+      image: "",
       seats: 50,
     });
 
@@ -130,7 +185,6 @@ const totalMembers = clubs.reduce(
       name: club.name || "",
       category: club.category || "Technology",
       description: club.description || "",
-      icon: club.icon || "🌟",
       members: club.members || 0,
     });
 
@@ -155,6 +209,7 @@ const totalMembers = clubs.reduce(
       if (editingClub) {
         await dispatch(
           editClub({
+            ...editingClub,
             ...clubForm,
             id: editingClub.id,
             members: Number(clubForm.members),
@@ -187,6 +242,29 @@ const totalMembers = clubs.reduce(
       setMessage("Society deleted successfully!");
     } catch (error) {
       setMessage(error || "Could not delete society.");
+    }
+  };
+
+  // Upload Event Image
+  const handleEventImage = async (e) => {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    try {
+      setMessage("Processing image...");
+
+      const image = await compressEventImage(file);
+
+      setEventForm((previous) => ({
+        ...previous,
+        image,
+      }));
+
+      setMessage("Event image uploaded successfully!");
+    } catch (error) {
+      setMessage(error.message || "Could not upload image.");
+      e.target.value = "";
     }
   };
 
@@ -249,7 +327,7 @@ const totalMembers = clubs.reduce(
       time: event.time || "",
       location: event.location || "",
       description: event.description || "",
-      icon: event.icon || "🎉",
+      image: event.image || "",
       seats: event.seats || 50,
     });
 
@@ -270,180 +348,173 @@ const totalMembers = clubs.reduce(
           <p>Manage your campus societies and events in one place.</p>
         </div>
 
-        <div className="admin-avatar">✦</div>
+        <div className="admin-avatar">ADMIN</div>
       </div>
 
       {/* Dashboard Statistics */}
       <div className="admin-stats">
         <div className="admin-stat-card">
-          <span>🏛️</span>
+          <span className="admin-stat-symbol">S</span>
           <p>Total Societies</p>
           <h2>{clubs.length}</h2>
         </div>
 
         <div className="admin-stat-card">
-          <span>📅</span>
+          <span className="admin-stat-symbol">E</span>
           <p>Total Events</p>
           <h2>{events.length}</h2>
         </div>
 
         <div className="admin-stat-card">
-          <span>👥</span>
+          <span className="admin-stat-symbol">M</span>
           <p>Club Members</p>
-          <h2>
-            {clubs.reduce(
-              (total, club) => total + Number(club.members || 0),
-              0
-            )}
-          </h2>
+          <h2>{totalMembers}</h2>
         </div>
 
         <div className="admin-stat-card">
-          <span>🎟️</span>
+          <span className="admin-stat-symbol">R</span>
           <p>Registrations</p>
           <h2>{registrations.length}</h2>
         </div>
       </div>
-{/* Statistics and Analytics */}
-<div className="admin-management">
-  <div className="admin-panel">
-    <h2>Events by Category</h2>
-    <p>See how campus activities are distributed.</p>
 
-    {Object.entries(categoryStats).map(([category, count]) => {
-      const percentage =
-        events.length > 0
-          ? (count / events.length) * 100
-          : 0;
+      {/* Statistics and Analytics */}
+      <div className="admin-management">
+        <div className="admin-panel">
+          <h2>Events by Category</h2>
+          <p>See how campus activities are distributed.</p>
 
-      return (
-        <div key={category} style={{ marginBottom: "18px" }}>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              marginBottom: "6px",
-            }}
-          >
-            <strong>{category}</strong>
-            <span>{count} events</span>
-          </div>
+          {Object.entries(categoryStats).map(([category, count]) => {
+            const percentage =
+              events.length > 0 ? (count / events.length) * 100 : 0;
 
-          <div
-            style={{
-              height: "10px",
-              background: "#25253a",
-              borderRadius: "10px",
-              overflow: "hidden",
-            }}
-          >
-            <div
-              style={{
-                width: `${percentage}%`,
-                height: "100%",
-                background: "#a855f7",
-                borderRadius: "10px",
-              }}
-            />
-          </div>
-        </div>
-      );
-    })}
+            return (
+              <div key={category} style={{ marginBottom: "18px" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    marginBottom: "6px",
+                  }}
+                >
+                  <strong>{category}</strong>
+                  <span>{count} events</span>
+                </div>
 
-    {events.length === 0 && <p>No event data available.</p>}
-  </div>
+                <div
+                  style={{
+                    height: "10px",
+                    background: "#e9e2dc",
+                    borderRadius: "10px",
+                    overflow: "hidden",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: `${percentage}%`,
+                      height: "100%",
+                      background: "#b66d52",
+                      borderRadius: "10px",
+                    }}
+                  />
+                </div>
+              </div>
+            );
+          })}
 
-  <div className="admin-panel">
-    <h2>Most Popular Events</h2>
-    <p>Ranked by student registrations.</p>
-
-    {popularEvents.slice(0, 5).map((event, index) => (
-      <div
-        className="admin-list-item"
-        key={event.id}
-      >
-        <div className="admin-item-info">
-          <span className="admin-item-icon">
-            {event.icon || "📅"}
-          </span>
-
-          <div>
-            <h3>
-              {index + 1}. {event.title}
-            </h3>
-            <p>{event.category}</p>
-          </div>
+          {events.length === 0 && <p>No event data available.</p>}
         </div>
 
-        <strong>
-          {event.registrationCount} registrations
-        </strong>
+        <div className="admin-panel">
+          <h2>Most Popular Events</h2>
+          <p>Ranked by student registrations.</p>
+
+          {popularEvents.slice(0, 5).map((event, index) => (
+            <div className="admin-list-item" key={event.id}>
+              <div className="admin-item-info">
+                {event.image ? (
+                  <img
+                    src={event.image}
+                    alt={event.title}
+                    className="admin-event-thumbnail"
+                  />
+                ) : (
+                  <span className="admin-item-icon">EVENT</span>
+                )}
+
+                <div>
+                  <h3>
+                    {index + 1}. {event.title}
+                  </h3>
+                  <p>{event.category}</p>
+                </div>
+              </div>
+
+              <strong>{event.registrationCount} registrations</strong>
+            </div>
+          ))}
+
+          {events.length === 0 && <p>No events available yet.</p>}
+        </div>
       </div>
-    ))}
 
-    {events.length === 0 && <p>No events available yet.</p>}
-  </div>
-</div>
+      {/* Additional Statistics */}
+      <div className="admin-stats">
+        <div className="admin-stat-card">
+          <span className="admin-stat-symbol">S</span>
+          <p>Total Available Seats</p>
+          <h2>{totalSeats}</h2>
+        </div>
 
-<div className="admin-stats">
-  <div className="admin-stat-card">
-    <span>🪑</span>
-    <p>Total Available Seats</p>
-    <h2>{totalSeats}</h2>
-  </div>
+        <div className="admin-stat-card">
+          <span className="admin-stat-symbol">A</span>
+          <p>Average Registrations</p>
+          <h2>
+            {events.length > 0
+              ? (registrations.length / events.length).toFixed(1)
+              : "0"}
+          </h2>
+        </div>
 
-  <div className="admin-stat-card">
-    <span>📊</span>
-    <p>Average Registrations</p>
-    <h2>
-      {events.length > 0
-        ? (registrations.length / events.length).toFixed(1)
-        : "0"}
-    </h2>
-  </div>
+        <div className="admin-stat-card">
+          <span className="admin-stat-symbol">P</span>
+          <p>Most Popular Event</p>
+          <h2 style={{ fontSize: "18px" }}>
+            {popularEvents[0]?.title || "No events"}
+          </h2>
+        </div>
 
-  <div className="admin-stat-card">
-    <span>🏆</span>
-    <p>Most Popular Event</p>
-    <h2 style={{ fontSize: "18px" }}>
-      {popularEvents[0]?.title || "No events"}
-    </h2>
-  </div>
+        <div className="admin-stat-card">
+          <span className="admin-stat-symbol">M</span>
+          <p>Total Club Members</p>
+          <h2>{totalMembers}</h2>
+        </div>
+      </div>
 
-  <div className="admin-stat-card">
-    <span>👥</span>
-    <p>Total Club Members</p>
-    <h2>{totalMembers}</h2>
-  </div>
-</div>
       {/* Dashboard Navigation */}
       <div className="admin-tabs">
         <button
           className={
-            activeTab === "societies"
-              ? "admin-tab active"
-              : "admin-tab"
+            activeTab === "societies" ? "admin-tab active" : "admin-tab"
           }
           onClick={() => {
             setActiveTab("societies");
             setMessage("");
           }}
         >
-          🏛️ Manage Societies
+          Manage Societies
         </button>
 
         <button
           className={
-            activeTab === "events"
-              ? "admin-tab active"
-              : "admin-tab"
+            activeTab === "events" ? "admin-tab active" : "admin-tab"
           }
           onClick={() => {
             setActiveTab("events");
             setMessage("");
           }}
         >
-          📅 Manage Events
+          Manage Events
         </button>
       </div>
 
@@ -453,10 +524,7 @@ const totalMembers = clubs.reduce(
       {activeTab === "societies" && (
         <div className="admin-management">
           <div className="admin-panel">
-            <h2>
-              {editingClub ? "Edit Society" : "Add New Society"}
-            </h2>
-
+            <h2>{editingClub ? "Edit Society" : "Add New Society"}</h2>
             <p>Enter the details of your campus society.</p>
 
             <form className="admin-form" onSubmit={handleClubSubmit}>
@@ -506,19 +574,6 @@ const totalMembers = clubs.reduce(
                 required
               />
 
-              <label>Society Icon / Emoji</label>
-              <input
-                type="text"
-                value={clubForm.icon}
-                onChange={(e) =>
-                  setClubForm({
-                    ...clubForm,
-                    icon: e.target.value,
-                  })
-                }
-                required
-              />
-
               <label>Initial Members</label>
               <input
                 type="number"
@@ -534,7 +589,7 @@ const totalMembers = clubs.reduce(
               />
 
               <button type="submit" className="admin-submit">
-                {editingClub ? "Save Changes" : "+ Add Society"}
+                {editingClub ? "Save Changes" : "Add Society"}
               </button>
 
               {editingClub && (
@@ -558,7 +613,7 @@ const totalMembers = clubs.reduce(
                 <div className="admin-list-item" key={club.id}>
                   <div className="admin-item-info">
                     <span className="admin-item-icon">
-                      {club.icon || "🌟"}
+                      {(club.name || "S").charAt(0).toUpperCase()}
                     </span>
 
                     <div>
@@ -587,9 +642,7 @@ const totalMembers = clubs.reduce(
                 </div>
               ))}
 
-              {clubs.length === 0 && (
-                <p>No societies available yet.</p>
-              )}
+              {clubs.length === 0 && <p>No societies available yet.</p>}
             </div>
           </div>
         </div>
@@ -599,10 +652,7 @@ const totalMembers = clubs.reduce(
       {activeTab === "events" && (
         <div className="admin-management">
           <div className="admin-panel">
-            <h2>
-              {editingEvent ? "Edit Event" : "Create New Event"}
-            </h2>
-
+            <h2>{editingEvent ? "Edit Event" : "Create New Event"}</h2>
             <p>Organize a new campus activity.</p>
 
             <form className="admin-form" onSubmit={handleEventSubmit}>
@@ -711,18 +761,35 @@ const totalMembers = clubs.reduce(
                 required
               />
 
-              <label>Event Icon / Emoji</label>
+              <label>Event Cover Image</label>
               <input
-                type="text"
-                value={eventForm.icon}
-                onChange={(e) =>
-                  setEventForm({
-                    ...eventForm,
-                    icon: e.target.value,
-                  })
-                }
-                required
+                type="file"
+                accept="image/*"
+                onChange={handleEventImage}
               />
+
+              <small className="event-upload-help">
+                Choose an image up to 10 MB. It will be resized automatically.
+              </small>
+
+              {eventForm.image && (
+                <div className="event-upload-preview">
+                  <img src={eventForm.image} alt="Event preview" />
+
+                  <button
+                    type="button"
+                    className="admin-cancel"
+                    onClick={() =>
+                      setEventForm((previous) => ({
+                        ...previous,
+                        image: "",
+                      }))
+                    }
+                  >
+                    Remove Image
+                  </button>
+                </div>
+              )}
 
               <label>Available Seats</label>
               <input
@@ -739,7 +806,7 @@ const totalMembers = clubs.reduce(
               />
 
               <button type="submit" className="admin-submit">
-                {editingEvent ? "Save Changes" : "+ Create Event"}
+                {editingEvent ? "Save Changes" : "Create Event"}
               </button>
 
               {editingEvent && (
@@ -762,9 +829,15 @@ const totalMembers = clubs.reduce(
               {events.map((event) => (
                 <div className="admin-list-item" key={event.id}>
                   <div className="admin-item-info">
-                    <span className="admin-item-icon">
-                      {event.icon || "📅"}
-                    </span>
+                    {event.image ? (
+                      <img
+                        src={event.image}
+                        alt={event.title}
+                        className="admin-event-thumbnail"
+                      />
+                    ) : (
+                      <span className="admin-item-icon">EVENT</span>
+                    )}
 
                     <div>
                       <h3>{event.title}</h3>
@@ -792,17 +865,16 @@ const totalMembers = clubs.reduce(
                 </div>
               ))}
 
-              {events.length === 0 && (
-                <p>No events available yet.</p>
-              )}
+              {events.length === 0 && <p>No events available yet.</p>}
             </div>
           </div>
         </div>
       )}
+
       {/* Activity Log */}
-<div style={{ marginTop: "30px" }}>
-  <ActivityLog />
-</div>
+      <div style={{ marginTop: "30px" }}>
+        <ActivityLog />
+      </div>
     </section>
   );
 }
